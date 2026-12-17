@@ -164,7 +164,7 @@ export function runLiveSystemAudit(store: InMemoryStore): {
       requirement: "Reserve credits before running AI inference",
       design_decision: "Optimistic-versioned CreditEngine.reserveCredits() hold + RESERVE ledger row",
       module: "src/creditEngine.ts",
-      test_cases: "E1–E10",
+      test_cases: "E1–E12",
       status: "Verified",
     },
     {
@@ -180,7 +180,7 @@ export function runLiveSystemAudit(store: InMemoryStore): {
       requirement: "Automatic release of reserved credits on quality or provider failure",
       design_decision: "JobService transitions to FAILED + CreditEngine.releaseReservation() + RELEASE entry",
       module: "src/jobService.ts",
-      test_cases: "E2, E3, E5, E6, E7",
+      test_cases: "E2, E3, E5, E6, E7, E11",
       status: "Verified",
     },
     {
@@ -188,7 +188,7 @@ export function runLiveSystemAudit(store: InMemoryStore): {
       requirement: "Separate user credit ledger from platform GPU/provider infra costs",
       design_decision: "Dual-ledger model (USER_CREDIT vs INFRA_COST with walletId = null)",
       module: "src/creditEngine.ts",
-      test_cases: "E1–E9, AUD-03",
+      test_cases: "E1–E12, AUD-03",
       status: "Verified",
     },
     {
@@ -196,7 +196,7 @@ export function runLiveSystemAudit(store: InMemoryStore): {
       requirement: "Timeout handling & reservation TTL expiry without silent loss",
       design_decision: "PROVIDER_PENDING hold + /reconcile + /credits/reservations/sweep TTL expiry",
       module: "src/jobService.ts",
-      test_cases: "E4, Sweep",
+      test_cases: "E4, E12, Sweep",
       status: "Verified",
     },
     {
@@ -314,6 +314,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     wallets: usersSummary,
     independent_audit: audit,
     benchmark_e1_to_e10: benchmark,
+    benchmark_e1_to_e12: benchmark,
   };
 
   const lines: string[] = [
@@ -324,7 +325,12 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     "",
     "---",
     "",
-    "## 1. Live System Telemetry",
+    "## 1. Problem Statement & Goodput Economics",
+    "",
+    "- **Compute Billing Gap**: Compute platforms such as HF ZeroGPU/ZeroCPU consume user quota even on empty, truncated, or failed outputs; enterprise goodput pricing exists at cluster scale, not per-user quality-gated credits.",
+    "- **SOABI Solution**: Temporary optimistic-versioned credit holds + 4-level quality verification + dual-ledger accounting isolating user billing from internal provider/GPU costs.",
+    "",
+    "## 2. Live System Telemetry",
     "",
     `- **Total Jobs:** ${jobs.length}`,
     `- **Succeeded Jobs:** ${succeeded} (${liveMetrics.goodput_rate_percent}% Goodput)`,
@@ -332,7 +338,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     `- **User Credits Protected (Auto-Released):** ${liveMetrics.user_credits_protected}`,
     `- **Platform Infra Cost Ledger:** ${liveMetrics.infra_cost_total}`,
     "",
-    "## 2. Independent System Audit",
+    "## 3. Independent System Audit",
     "",
     `**Overall Status:** ${audit.overall_status} (${audit.checks_passed}/${audit.total_checks} controls passed)`,
     "",
@@ -342,7 +348,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
       (c) => `| ${c.id} | ${c.control} | ${c.passed ? "PASS" : "FAIL"} | ${c.measured} |`
     ),
     "",
-    "## 3. Verified Benchmark Suite (E1–E10: Baseline A / B vs SOABI)",
+    "## 4. Verified Benchmark Suite (E1–E12: Baseline A / B vs SOABI)",
     "",
     `- **Assertions Passed:** ${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases}`,
     `- **Precision / Recall / FAR:** ${(benchmark.summary.precision * 100).toFixed(0)}% / ${(benchmark.summary.recall * 100).toFixed(0)}% / ${(benchmark.summary.false_acceptance_rate * 100).toFixed(0)}%`,
@@ -359,7 +365,14 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
         `| ${c.id} | ${c.name} | ${c.actual_status} | ${c.baseline_a_charge} | ${c.baseline_b_charge} | ${c.soabi_charge} | ${c.released_credits} | ${c.passed_assertion ? "PASS" : "FAIL"} |`
     ),
     "",
-    "## 4. Requirements Traceability Matrix",
+    "## 5. Innovation Register & Product Roadmap",
+    "",
+    "- **INV-01 Quality-Gated Settlement Protocol**: Couples output evaluation evidence directly to financial hold commitment.",
+    "- **INV-02 Dual-Ledger Goodput Isolation**: Separates user credit conservation from GPU/provider infrastructure expenses.",
+    "- **INV-03 Uncertain Timeout Reconciliation**: Preserves reservation holds under `PROVIDER_PENDING` until provider resolution (`E4`, `E12`).",
+    "- **Roadmap**: Gen 1 SOABI Core (Implemented) → Gen 2 SOABI Intelligence (Multi-provider LLM-as-a-Judge & Adaptive Thresholds) → Gen 3 SOABI Enterprise (PostgreSQL/Temporal Durable SaaS).",
+    "",
+    "## 6. Requirements Traceability Matrix",
     "",
     "| ID | Requirement | Module | Test Cases | Status |",
     "| :--- | :--- | :--- | :--- | :--- |",
@@ -367,7 +380,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
       (r) => `| ${r.req_id} | ${r.requirement} | \`${r.module}\` | ${r.test_cases} | ${r.status} |`
     ),
     "",
-    "## 5. Risk & Scope Register",
+    "## 7. Risk & Scope Register",
     "",
     "| Risk ID | Severity | Category | Finding | Mitigation |",
     "| :--- | :--- | :--- | :--- | :--- |",
@@ -487,7 +500,7 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 280 },
-            text: `3. Verified Benchmark Suite E1–E10 (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`,
+            text: `3. Verified Benchmark Suite E1–E12 (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`,
           }),
           new Paragraph({
             spacing: { after: 140 },
@@ -589,7 +602,7 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
     doc.moveDown(0.9);
 
     doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a")
-      .text(`3. Executed E1–E10 Benchmark Suite (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`);
+      .text(`3. Executed E1–E12 Benchmark Suite (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`);
     doc.moveDown(0.3);
     doc.font("Helvetica").fontSize(9.5).fillColor("#1e293b")
       .text(`Baseline A (Submit): ${benchmark.summary.baseline_a_total} cr   |   Baseline B (HTTP 200): ${benchmark.summary.baseline_b_total} cr   |   SOABI Charge: ${benchmark.summary.soabi_total} cr`)

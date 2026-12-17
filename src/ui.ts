@@ -943,9 +943,9 @@ export function renderConsoleHtml(): string {
           <div class="section-head">
             <div>
               <h1 class="section-title">Goodput Unit Economics &amp; Baseline Experiments</h1>
-              <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, plus run automated E1–E10 verification tests.</p>
+              <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, plus run automated E1–E12 verification tests.</p>
             </div>
-            <button class="btn btn-accent" id="runExpBtn" onclick="runExperiments()">Run E1–E10 Experiment Suite</button>
+            <button class="btn btn-accent" id="runExpBtn" onclick="runExperiments()">Run E1–E12 Experiment Suite</button>
           </div>
 
           <div class="kpi-grid">
@@ -973,7 +973,7 @@ export function renderConsoleHtml(): string {
 
           <div id="experimentResultPanel" class="panel" style="margin-bottom:20px;display:none;">
             <h2 class="panel-title">
-              <span>E1–E10 Benchmark &amp; Baseline A / B / SOABI Comparison</span>
+              <span>E1–E12 Benchmark &amp; Baseline A / B / SOABI Comparison</span>
               <span id="expSummaryText" class="status-text status-pass"></span>
             </h2>
             <div class="table-wrap">
@@ -1187,7 +1187,7 @@ export function renderConsoleHtml(): string {
 
             <div class="panel">
               <h2 class="panel-title">
-                <span>Figure 3 — Live Billing Comparison (E1–E10 Benchmark)</span>
+                <span>Figure 3 — Live Billing Comparison (E1–E12 Benchmark)</span>
                 <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="archChartCaption">Executed live</span>
               </h2>
               <svg id="archCostChart" viewBox="0 0 480 210" width="100%" role="img" aria-label="User credit billing comparison chart"></svg>

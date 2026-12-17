@@ -258,6 +258,77 @@ export async function runBenchmarkExperiments(): Promise<{
     passed_assertion: blockedByGuard,
   });
 
+  // Reset consecutive failures for E11 & E12
+  user.consecutiveFailures = 0;
+
+  // E11: Concurrent Multi-Job Wallet Isolation
+  const preConcurrentBal = credits.getBalance(user.id).available_credits;
+  const [c1, c2] = await Promise.all([
+    service.createAndRunJob({
+      userId: user.id,
+      provider: "mock",
+      inputPayload: { prompt: "Concurrent Valid Job" },
+      reservationCredits: 20,
+      forceScenario: "success",
+    }),
+    service.createAndRunJob({
+      userId: user.id,
+      provider: "hf-zerocpu",
+      inputPayload: { prompt: "Concurrent Invalid Job" },
+      reservationCredits: 20,
+      forceScenario: "invalid_json",
+    }),
+  ]);
+  const postConcurrentBal = credits.getBalance(user.id).available_credits;
+  const e11Passed =
+    c1.chargedCredits === 20 &&
+    c2.chargedCredits === 0 &&
+    c2.releasedCredits === 20 &&
+    Math.abs(preConcurrentBal - postConcurrentBal - 20) < 0.01;
+  cases.push({
+    id: "E11",
+    name: "Concurrent Dual-Job Atomic Wallet Isolation",
+    scenario: "concurrent_jobs",
+    provider: "mock + hf-zerocpu",
+    expected_outcome: "CHARGE_20_RELEASE_20",
+    actual_status: `${c1.status}/${c2.status}`,
+    quality_status: `${c1.qualityDecision}/${c2.qualityDecision}`,
+    baseline_a_charge: 40,
+    baseline_b_charge: 40,
+    soabi_charge: c1.chargedCredits + c2.chargedCredits,
+    released_credits: c2.releasedCredits,
+    infra_cost: Number((c1.infraCostCredits + c2.infraCostCredits).toFixed(2)),
+    passed_assertion: e11Passed,
+  });
+
+  // E12: Delayed Provider Recovery (Timeout -> Reconcile Succeed -> Charge Once)
+  let delayedJob = await service.createAndRunJob({
+    userId: user.id,
+    provider: "openai-compat",
+    inputPayload: { prompt: "Delayed upstream response recovery" },
+    reservationCredits: 30,
+    forceScenario: "timeout",
+  });
+  if (delayedJob.status === "provider_pending") {
+    delayedJob = service.reconcilePending(delayedJob.id, "succeed");
+  }
+  const e12Passed = delayedJob.status === "succeeded" && delayedJob.chargedCredits === 30;
+  cases.push({
+    id: "E12",
+    name: "Delayed Timeout Recovery -> Reconcile & Charge",
+    scenario: "delayed_recovery",
+    provider: "openai-compat",
+    expected_outcome: "CHARGE",
+    actual_status: delayedJob.status,
+    quality_status: delayedJob.qualityDecision,
+    baseline_a_charge: 30,
+    baseline_b_charge: 0,
+    soabi_charge: delayedJob.chargedCredits,
+    released_credits: delayedJob.releasedCredits,
+    infra_cost: delayedJob.infraCostCredits,
+    passed_assertion: e12Passed,
+  });
+
   const totalDurationMs = performance.now() - startTime;
   const bal = credits.getBalance(user.id);
   const totalSoabi = cases.reduce((a, c) => a + c.soabi_charge, 0);
@@ -273,7 +344,9 @@ export async function runBenchmarkExperiments(): Promise<{
   let fn = 0;
   for (const c of cases) {
     const expectedPositive = c.expected_outcome.startsWith("CHARGE") || c.expected_outcome.startsWith("SINGLE_CHARGE");
-    const actualPositive = c.actual_status === "succeeded" && c.soabi_charge > 0;
+    const actualPositive =
+      c.soabi_charge > 0 &&
+      (c.actual_status === "succeeded" || c.actual_status.startsWith("succeeded/"));
     if (expectedPositive && actualPositive) tp += 1;
     else if (!expectedPositive && actualPositive) fp += 1;
     else if (!expectedPositive && !actualPositive) tn += 1;
