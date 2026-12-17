@@ -30,6 +30,24 @@ const app = express();
 app.use(cors({ origin: "*", credentials: true }));
 app.use(express.json());
 
+let initPromise: Promise<void> | null = null;
+export function initStore(): Promise<void> {
+  if (!initPromise) {
+    initPromise = seedInitialState(defaultStore);
+  }
+  return initPromise;
+}
+
+// Ensure store is seeded before processing requests (critical for Vercel serverless cold starts)
+app.use(async (_req: Request, _res: Response, next) => {
+  try {
+    await initStore();
+    next();
+  } catch (err) {
+    next(err);
+  }
+});
+
 // Optional Gateway API Key verification when X-API-Key or Bearer token is supplied
 app.use("/v1", (req: Request, res: Response, next) => {
   const rawHeader =
@@ -900,9 +918,18 @@ app.get("/v1/export/report", async (req: Request, res: Response) => {
 });
 
 const port = settings.port || 3000;
+const isServerlessOrTest =
+  Boolean(process.env.VERCEL) ||
+  process.env.NODE_ENV === "test" ||
+  process.argv.some((a) => a.includes("test"));
 
-seedInitialState(defaultStore).then(() => {
-  app.listen(port, "0.0.0.0", () => {
-    console.log(`${settings.appName} listening on http://0.0.0.0:${port}`);
+if (!isServerlessOrTest) {
+  initStore().then(() => {
+    app.listen(port, "0.0.0.0", () => {
+      console.log(`${settings.appName} listening on http://0.0.0.0:${port}`);
+    });
   });
-});
+}
+
+export { app };
+export default app;
