@@ -1,0 +1,21 @@
+[
+  "tests/test_success_only_credits.py::TestCreditEngine::test_idempotent_release",
+  "tests/test_success_only_credits.py::TestCreditEngine::test_insufficient_credits",
+  "tests/test_success_only_credits.py::TestCreditEngine::test_reserve_and_commit",
+  "tests/test_success_only_credits.py::TestCreditEngine::test_reserve_and_release",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_A_valid_output_charges",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_B_invalid_output_releases",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_C_empty_output_releases",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_D_invalid_json_releases",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_E_provider_error_releases",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_F_timeout_stays_pending_no_premature_settlement",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_G_infra_cost_recorded_even_on_failure",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_H_idempotency_no_duplicate_charge",
+  "tests/test_success_only_credits.py::TestJobPipeline::test_I_ledger_entries_immutable_and_complete",
+  "tests/test_success_only_credits.py::TestQualityEngine::test_empty_output_fails",
+  "tests/test_success_only_credits.py::TestQualityEngine::test_incomplete_features_fails",
+  "tests/test_success_only_credits.py::TestQualityEngine::test_invalid_json_string_fails",
+  "tests/test_success_only_credits.py::TestQualityEngine::test_missing_required_fields_fails",
+  "tests/test_success_only_credits.py::TestQualityEngine::test_valid_output_passes",
+  "tests/test_success_only_credits.py::test_financial_invariant_available_plus_reserved"
+]
