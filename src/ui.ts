@@ -1159,6 +1159,7 @@ export function renderConsoleHtml(): string {
               <button class="btn btn-secondary" onclick="refreshArchitectureAudit()">Re-Run Live Audit</button>
               <a class="btn btn-accent" href="/v1/export/report?format=docx" download="soabi-architecture-audit-report.docx" style="text-decoration:none;">Export DOCX</a>
               <a class="btn btn-primary" href="/v1/export/report?format=pdf" download="soabi-architecture-audit-report.pdf" style="text-decoration:none;">Export PDF</a>
+              <a class="btn btn-secondary" href="/v1/export/report?format=csv" download="soabi-benchmark-dataset.csv" style="text-decoration:none;">Export CSV</a>
               <a class="btn btn-secondary" href="/v1/export/report?format=markdown" download="soabi-architecture-audit-report.md" style="text-decoration:none;">Export Markdown</a>
               <a class="btn btn-secondary" href="/v1/export/report?format=json&download=1" download="soabi-architecture-audit-report.json" style="text-decoration:none;">Export JSON</a>
             </div>
@@ -1325,6 +1326,57 @@ export function renderConsoleHtml(): string {
                   <tbody id="archRiskBody"></tbody>
                 </table>
               </div>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-top:20px;">
+            <h2 class="panel-title">
+              <span>Cloud Dynasty Ω — Five-Department Team Architecture &amp; Innovation Lab</span>
+              <span class="mono" style="font-size:12px;color:var(--text-muted);">Gen 1 Core → Gen 2 Intelligence → Gen 3 Enterprise</span>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Department / Innovation</th>
+                    <th>Discovered Roles &amp; Engines</th>
+                    <th>Delivered Artifact &amp; Mechanism</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>1. Research &amp; Intelligence</strong></td>
+                    <td>AI Billing Researcher, FinTech Economist, LLM Evaluator</td>
+                    <td>HF ZeroCPU &amp; goodput gap analysis; 10-category ground-truth calibration</td>
+                    <td><span class="status-text status-pass">Delivered</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>2. Concept &amp; Architecture</strong></td>
+                    <td>Product Architect, API Designer, Data Visualization</td>
+                    <td>Dual-ledger state machine, light SaaS workbench, Figure 1–3 SVG telemetry</td>
+                    <td><span class="status-text status-pass">Delivered</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>3. Engineering &amp; Dev</strong></td>
+                    <td>Backend Engineer, Billing Architect, Quality Engineer</td>
+                    <td>CreditEngine (versioned holds), Ajv QualityEngine, JobService, HMAC webhooks</td>
+                    <td><span class="status-text status-pass">Delivered</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>4. Testing, Audit &amp; QA</strong></td>
+                    <td>QA Architect, Billing Validator, Security Auditor</td>
+                    <td>5-control live store audit, E1–E12 benchmark suite, API key &amp; abuse guards</td>
+                    <td><span class="status-text status-pass">Verified</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>5. Strategy &amp; Delivery</strong></td>
+                    <td>Program Director, Release Manager, Documentation</td>
+                    <td>Unit economics simulator (§17) &amp; live DOCX, PDF, CSV, Markdown, JSON exports</td>
+                    <td><span class="status-text status-pass">Delivered</span></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </section>

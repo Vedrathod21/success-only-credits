@@ -15,6 +15,7 @@ import {
 } from "./models.js";
 import { listProviders } from "./provider.js";
 import {
+  buildCsvReportString,
   buildDocxReportBuffer,
   buildLiveMarkdownReport,
   buildPdfReportBuffer,
@@ -125,7 +126,7 @@ app.get("/", (req: Request, res: Response) => {
       "POST /v1/experiments/run",
       "POST /v1/research/dataset/evaluate",
       "GET /v1/architecture/audit",
-      "GET /v1/export/report?format=docx|pdf|markdown|json",
+      "GET /v1/export/report?format=docx|pdf|csv|markdown|json",
       "GET /v1/audit-logs",
     ],
   });
@@ -872,6 +873,13 @@ app.get("/v1/export/report", async (req: Request, res: Response) => {
       res.setHeader("Content-Type", "application/pdf");
       res.setHeader("Content-Disposition", 'attachment; filename="soabi-architecture-audit-report.pdf"');
       res.send(buf);
+      return;
+    }
+    if (format === "csv") {
+      const csv = await buildCsvReportString(defaultStore);
+      res.setHeader("Content-Type", "text/csv; charset=utf-8");
+      res.setHeader("Content-Disposition", 'attachment; filename="soabi-benchmark-dataset.csv"');
+      res.send(csv);
       return;
     }
     const { markdown, jsonPayload } = await buildLiveMarkdownReport(defaultStore);

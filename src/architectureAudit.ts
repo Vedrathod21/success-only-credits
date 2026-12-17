@@ -445,7 +445,7 @@ function makeDocxTable(headers: string[], rows: string[][]): Table {
 }
 
 export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffer> {
-  const { audit, benchmark, liveMetrics } = await buildLiveMarkdownReport(store);
+  const { audit, benchmark, datasetBenchmark, liveMetrics } = await buildLiveMarkdownReport(store);
 
   const doc = new Document({
     sections: [
@@ -463,10 +463,10 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
             ],
           }),
           new Paragraph({
-            spacing: { after: 200 },
+            spacing: { after: 140 },
             children: [
               new TextRun({
-                text: `Technical Architecture, Live Audit & Benchmark Report | Generated ${audit.audited_at}`,
+                text: `Classification: AI Infrastructure / FinTech / Quality-Gated Billing | Version: v1.0.0 | Generated ${audit.audited_at}`,
                 size: 20,
                 color: "475569",
               }),
@@ -483,7 +483,7 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
               }),
             ],
           }),
-          new Paragraph({ heading: HeadingLevel.HEADING_1, text: "1. Live System Telemetry" }),
+          new Paragraph({ heading: HeadingLevel.HEADING_1, text: "1. Executive Summary & Live System Telemetry" }),
           makeDocxTable(
             ["Metric", "Verified Live Value"],
             [
@@ -500,7 +500,22 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 280 },
-            text: `2. Independent Audit Controls (${audit.overall_status}: ${audit.checks_passed}/${audit.total_checks})`,
+            text: "2. Cloud Dynasty Ω — Five-Department Team Architecture",
+          }),
+          makeDocxTable(
+            ["Department", "Core Roles", "Delivered Artifacts"],
+            [
+              ["1. Research & Intelligence", "AI Billing Researcher, FinTech Economist, LLM Evaluator", "Goodput gap study, 10-category ground-truth calibration"],
+              ["2. Concept, Architecture & Design", "Product Architect, UX/UI Designer, API Designer", "Dual-ledger state machine, light SaaS workbench UI"],
+              ["3. Engineering & Development", "Backend Engineer, Billing Systems Architect, Quality Engineer", "CreditEngine, QualityEngine (Ajv), JobService, Webhook HMAC"],
+              ["4. Testing, Audit & Quality", "QA Architect, Billing Validator, Security Auditor", "5-control live audit, E1–E12 benchmark suite"],
+              ["5. Strategy, Operations & Execution", "Program Director, Release Manager, Documentation Specialist", "3-Gen SOABI roadmap, live DOCX/PDF/CSV/MD deliverables"],
+            ]
+          ),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 280 },
+            text: `3. Independent Audit Controls (${audit.overall_status}: ${audit.checks_passed}/${audit.total_checks})`,
           }),
           makeDocxTable(
             ["ID", "Control", "Result", "Measured Evidence"],
@@ -509,7 +524,7 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 280 },
-            text: `3. Verified Benchmark Suite E1–E12 (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`,
+            text: `4. Verified Benchmark Suite E1–E12 (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`,
           }),
           new Paragraph({
             spacing: { after: 140 },
@@ -537,7 +552,23 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 280 },
-            text: "4. Requirements Traceability Matrix",
+            text: `5. 10-Category Ground-Truth Calibration (${(datasetBenchmark.metrics.human_agreement_rate * 100).toFixed(0)}% Agreement)`,
+          }),
+          makeDocxTable(
+            ["Sample", "Category", "Human Label", "Engine Decision", "Failure Reason", "Match"],
+            datasetBenchmark.samples.map((s) => [
+              s.sample_id,
+              s.category,
+              s.human_ground_truth,
+              s.engine_decision,
+              s.failure_reason ?? "—",
+              s.agreement ? "AGREE" : "MISMATCH",
+            ])
+          ),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 280 },
+            text: "6. Requirements Traceability Matrix",
           }),
           makeDocxTable(
             ["Req", "Requirement", "Module", "Tests", "Status"],
@@ -552,7 +583,7 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
           new Paragraph({
             heading: HeadingLevel.HEADING_1,
             spacing: { before: 280 },
-            text: "5. Scope & Risk Register",
+            text: "7. Innovation Lab & Risk Register",
           }),
           makeDocxTable(
             ["ID", "Severity", "Category", "Finding", "Mitigation"],
@@ -573,7 +604,7 @@ export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffe
 }
 
 export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer> {
-  const { audit, benchmark, liveMetrics } = await buildLiveMarkdownReport(store);
+  const { audit, benchmark, datasetBenchmark, liveMetrics } = await buildLiveMarkdownReport(store);
 
   return new Promise<Buffer>((resolve, reject) => {
     const doc = new PDFDocument({ margin: 48, size: "A4" });
@@ -586,7 +617,7 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
       .text("SUCCESS-ONLY CREDITS — CLOUD DYNASTY Ω (SOABI)");
     doc.moveDown(0.3);
     doc.font("Helvetica").fontSize(10).fillColor("#475569")
-      .text(`Technical Architecture, Independent Audit & Benchmark Report | Generated ${audit.audited_at}`);
+      .text(`Version v1.0.0 | Technical Architecture, Independent Audit & Benchmark Report | ${audit.audited_at}`);
     doc.font("Helvetica-Bold").fontSize(10.5).fillColor("#b45309")
       .text("Philosophy: Generate → Validate → Approve → Charge (NO QUALITY APPROVAL = NO FINAL CHARGE)");
     doc.moveDown(1);
@@ -597,7 +628,7 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
       .text(`• Total Jobs: ${liveMetrics.total_jobs}   |   Succeeded: ${liveMetrics.succeeded_jobs} (${liveMetrics.goodput_rate_percent}% Goodput)`)
       .text(`• Net User Credits Charged: ${liveMetrics.net_user_credits_charged}   |   Protected (Released): ${liveMetrics.user_credits_protected}`)
       .text(`• Isolated Platform Infra Cost Ledger: ${liveMetrics.infra_cost_total}`);
-    doc.moveDown(0.9);
+    doc.moveDown(0.8);
 
     doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a")
       .text(`2. Independent Live Audit (${audit.overall_status}: ${audit.checks_passed}/${audit.total_checks})`);
@@ -608,7 +639,7 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
       doc.font("Helvetica").fontSize(9).fillColor("#475569")
         .text(`   Measured: ${c.measured} — ${c.detail}`);
     }
-    doc.moveDown(0.9);
+    doc.moveDown(0.8);
 
     doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a")
       .text(`3. Executed E1–E12 Benchmark Suite (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`);
@@ -621,9 +652,18 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
       doc.font("Courier").fontSize(8.5).fillColor("#0f172a")
         .text(`${c.id.padEnd(4)} ${c.name.slice(0, 34).padEnd(36)} ${c.actual_status.padEnd(9)} BaseA:${String(c.baseline_a_charge).padStart(3)} BaseB:${String(c.baseline_b_charge).padStart(3)} SOABI:${String(c.soabi_charge).padStart(3)} Rel:${String(c.released_credits).padStart(3)} [${c.passed_assertion ? "PASS" : "FAIL"}]`);
     }
-    doc.moveDown(0.9);
+    doc.moveDown(0.8);
 
-    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("4. Requirements Traceability Matrix");
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a")
+      .text(`4. 10-Category Ground-Truth Calibration (${(datasetBenchmark.metrics.human_agreement_rate * 100).toFixed(0)}% Agreement)`);
+    doc.moveDown(0.3);
+    for (const s of datasetBenchmark.samples) {
+      doc.font("Courier").fontSize(8.5).fillColor("#1e293b")
+        .text(`${s.sample_id} ${s.category.padEnd(30)} GT:${s.human_ground_truth.padEnd(7)} Eng:${s.engine_decision.padEnd(7)} [${s.agreement ? "AGREE" : "MISS"}]`);
+    }
+    doc.moveDown(0.8);
+
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("5. Requirements Traceability Matrix");
     doc.moveDown(0.3);
     for (const r of audit.traceability_matrix) {
       doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a")
@@ -631,9 +671,9 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
       doc.font("Helvetica").fontSize(8.5).fillColor("#475569")
         .text(`   Module: ${r.module} | Tests: ${r.test_cases} | ${r.design_decision}`);
     }
-    doc.moveDown(0.9);
+    doc.moveDown(0.8);
 
-    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("5. Scope & Risk Register");
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("6. Scope & Risk Register");
     doc.moveDown(0.3);
     for (const rk of audit.risk_register) {
       doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a")
@@ -645,3 +685,58 @@ export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer
     doc.end();
   });
 }
+
+function csvEscape(v: unknown): string {
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
+export async function buildCsvReportString(store: InMemoryStore): Promise<string> {
+  const { benchmark, datasetBenchmark } = await buildLiveMarkdownReport(store);
+  const rows: string[] = [
+    ["suite", "case_id", "name_or_category", "provider_or_policy", "status_or_decision", "baseline_a", "baseline_b", "soabi_charge", "released_credits", "infra_cost", "passed_or_agreed"].join(","),
+  ];
+
+  for (const c of benchmark.cases) {
+    rows.push(
+      [
+        "E1-E12_Benchmark",
+        c.id,
+        c.name,
+        c.provider,
+        c.actual_status,
+        c.baseline_a_charge,
+        c.baseline_b_charge,
+        c.soabi_charge,
+        c.released_credits,
+        c.infra_cost,
+        c.passed_assertion ? "PASS" : "FAIL",
+      ]
+        .map(csvEscape)
+        .join(",")
+    );
+  }
+
+  for (const s of datasetBenchmark.samples) {
+    rows.push(
+      [
+        "GroundTruth_10Cat",
+        s.sample_id,
+        s.category,
+        s.policy_version,
+        s.engine_decision,
+        "",
+        "",
+        "",
+        "",
+        s.latency_ms,
+        s.agreement ? "AGREE" : "MISMATCH",
+      ]
+        .map(csvEscape)
+        .join(",")
+    );
+  }
+
+  return rows.join("\n");
+}
+
