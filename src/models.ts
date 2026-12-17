@@ -60,6 +60,8 @@ export interface User {
   email: string;
   name: string | null;
   isActive: boolean;
+  initialCredits: number;
+  consecutiveFailures: number;
   createdAt: Date;
 }
 
@@ -109,12 +111,18 @@ export interface GenerationJob {
   reservedCredits: number;
   chargedCredits: number;
   releasedCredits: number;
+  refundedCredits: number;
+  infraCostCredits: number;
   outputPayload: Record<string, unknown> | null;
   qualityDecision: QualityDecision | null;
   qualityReport: Record<string, unknown> | null;
   failureReason: string | null;
   providerRequestId: string | null;
   attemptCount: number;
+  retryOfJobId: string | null;
+  reviewedBy: string | null;
+  reviewNotes: string | null;
+  reviewedAt: Date | null;
   idempotencyKey: string;
   createdAt: Date;
   updatedAt: Date;
@@ -132,6 +140,20 @@ export interface QualityEvaluation {
   createdAt: Date;
 }
 
+export interface QualityPolicy {
+  id: string;
+  name: string;
+  taskType: string;
+  schemaValid: boolean;
+  minimumCompleteness: number;
+  minimumScore: number;
+  requireHumanApproval: boolean;
+  maxRetries: number;
+  maxConsecutiveFailures: number;
+  schema: Record<string, unknown> | null;
+  updatedAt: Date;
+}
+
 export interface AuditLog {
   id: string;
   entityType: string;
@@ -139,6 +161,39 @@ export interface AuditLog {
   action: string;
   actor: string;
   details: Record<string, unknown>;
+  createdAt: Date;
+}
+
+export interface ApiKeyRecord {
+  id: string;
+  name: string;
+  prefix: string;
+  keyHash: string;
+  userId: string;
+  active: boolean;
+  lastUsedAt: Date | null;
+  createdAt: Date;
+}
+
+export interface WebhookEndpoint {
+  id: string;
+  url: string;
+  secret: string;
+  events: string[];
+  active: boolean;
+  createdAt: Date;
+}
+
+export interface WebhookDelivery {
+  id: string;
+  webhookId: string;
+  eventId: string;
+  eventType: string;
+  jobId: string | null;
+  signature: string;
+  payload: Record<string, unknown>;
+  statusCode: number;
+  delivered: boolean;
   createdAt: Date;
 }
 
@@ -154,7 +209,11 @@ export class InMemoryStore {
   jobs = new Map<string, GenerationJob>();
   jobsByIdempotencyKey = new Map<string, GenerationJob>();
   evaluations: QualityEvaluation[] = [];
+  policies = new Map<string, QualityPolicy>();
   auditLogs: AuditLog[] = [];
+  apiKeys = new Map<string, ApiKeyRecord>();
+  webhooks = new Map<string, WebhookEndpoint>();
+  webhookDeliveries: WebhookDelivery[] = [];
 }
 
 export const defaultStore = new InMemoryStore();

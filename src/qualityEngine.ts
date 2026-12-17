@@ -25,6 +25,8 @@ export const DEFAULT_PRODUCT_REPORT_SCHEMA: Record<string, unknown> = {
   additionalProperties: true,
 };
 
+const BANNED_LOW_QUALITY_MARKERS = ["lorem ipsum", "todo placeholder", "hallucinated"];
+
 const ajv = new Ajv({ allErrors: true, strict: false });
 
 export class QualityEngine {
@@ -49,7 +51,7 @@ export class QualityEngine {
 
     // Level 1: Technical Validity
     if (output === null || output === undefined) {
-      checks.push({ name: "exists", passed: false, detail: "Output is None" });
+      checks.push({ name: "exists", passed: false, detail: "Output is empty or null" });
       report.failure_reason = "empty_output";
       return [QualityDecision.FAILED, report];
     }
@@ -92,10 +94,12 @@ export class QualityEngine {
       const validate = ajv.compile(schema);
       const valid = validate(record);
       if (!valid) {
-        const errorDetails = (validate.errors ?? []).slice(0, 10).map((e: { instancePath?: string; message?: string }) => ({
-          path: e.instancePath ? e.instancePath.split("/").filter(Boolean) : [],
-          message: e.message ?? "Validation error",
-        }));
+        const errorDetails = (validate.errors ?? []).slice(0, 10).map(
+          (e: { instancePath?: string; message?: string }) => ({
+            path: e.instancePath ? e.instancePath.split("/").filter(Boolean) : [],
+            message: e.message ?? "Validation error",
+          })
+        );
         checks.push({
           name: "schema_valid",
           passed: false,
@@ -139,7 +143,56 @@ export class QualityEngine {
       return [QualityDecision.FAILED, report];
     }
 
-    report.score = 1.0;
+    // Level 3: Quality Evaluation & Hallucination / Placeholder Guard
+    const serialized = JSON.stringify(record).toLowerCase();
+    const matchedMarker = BANNED_LOW_QUALITY_MARKERS.find((m) => serialized.includes(m));
+    const minScore = typeof policy.minimum_score === "number" ? policy.minimum_score : 0.7;
+    const summaryLen = typeof record.summary === "string" ? record.summary.length : 0;
+    const featureCount = Array.isArray(record.features) ? record.features.length : 0;
+
+    let qualityScore = 1.0;
+    if (matchedMarker) {
+      qualityScore = 0.35;
+    } else if (summaryLen < 30 || featureCount < 2) {
+      qualityScore = 0.75;
+    }
+
+    checks.push({
+      name: "quality_score",
+      passed: qualityScore >= minScore && !matchedMarker,
+      score: qualityScore,
+      threshold: minScore,
+      ...(matchedMarker ? { marker: matchedMarker } : {}),
+    });
+
+    if (matchedMarker || qualityScore < minScore) {
+      report.failure_reason = matchedMarker
+        ? "hallucination_or_placeholder_detected"
+        : "quality_threshold_not_met";
+      report.score = qualityScore;
+      return [QualityDecision.FAILED, report];
+    }
+
+    // Level 4: Human-in-the-Loop Gate
+    const meta =
+      record.metadata && typeof record.metadata === "object"
+        ? (record.metadata as Record<string, unknown>)
+        : {};
+    const requiresHuman =
+      Boolean(policy.require_human_approval) || Boolean(meta.requires_review);
+
+    if (requiresHuman) {
+      checks.push({
+        name: "human_approval",
+        passed: false,
+        detail: "Awaiting human operator quality approval",
+      });
+      report.score = qualityScore;
+      report.failure_reason = null;
+      return [QualityDecision.MANUAL, report];
+    }
+
+    report.score = qualityScore;
     report.failure_reason = null;
     return [QualityDecision.PASSED, report];
   }

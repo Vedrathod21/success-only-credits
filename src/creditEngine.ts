@@ -278,6 +278,43 @@ export class CreditEngine {
     return reservation;
   }
 
+  refundCommitted(params: {
+    jobId: string;
+    amount: number;
+    reason?: string;
+    idempotencyKey?: string;
+  }): LedgerEntry {
+    const { jobId, amount, reason = "manual_refund", idempotencyKey } = params;
+    const reservation = this.store.reservationsByJobId.get(jobId);
+    if (!reservation) {
+      throw new ReservationNotFoundError(`No reservation for job ${jobId}`);
+    }
+    if (reservation.status !== ReservationStatus.COMMITTED) {
+      throw new InvalidStateError(`Cannot refund reservation in status ${reservation.status}`);
+    }
+
+    const wallet = this.store.wallets.get(reservation.walletId);
+    if (!wallet) {
+      throw new CreditEngineError(`Wallet ${reservation.walletId} not found`);
+    }
+
+    const newAvailable = wallet.availableCredits + amount;
+    wallet.availableCredits = newAvailable;
+    wallet.version += 1;
+    wallet.updatedAt = utcnow();
+
+    return this.appendLedger({
+      walletId: wallet.id,
+      jobId,
+      entryType: LedgerEntryType.REFUND,
+      amount,
+      balanceAfter: newAvailable,
+      description: `Refunded ${amount} credits for job ${jobId}: ${reason}`,
+      idempotencyKey: idempotencyKey ?? `refund:${jobId}`,
+      metadata: { reason },
+    });
+  }
+
   recordInfraCost(params: {
     jobId: string;
     amount: number;
@@ -309,13 +346,20 @@ export class CreditEngine {
     reserved_credits: number;
     total_credits: number;
     version: number;
+    initial_credits: number;
+    net_charged: number;
   } {
     const wallet = this.getWallet(userId);
+    const user = this.store.users.get(userId);
+    const initial = user?.initialCredits ?? wallet.availableCredits + wallet.reservedCredits;
+    const total = wallet.availableCredits + wallet.reservedCredits;
     return {
       available_credits: wallet.availableCredits,
       reserved_credits: wallet.reservedCredits,
-      total_credits: wallet.availableCredits + wallet.reservedCredits,
+      total_credits: total,
       version: wallet.version,
+      initial_credits: initial,
+      net_charged: Math.max(0, Number((initial - total).toFixed(4))),
     };
   }
 }
