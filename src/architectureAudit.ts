@@ -1,3 +1,17 @@
+import {
+  BorderStyle,
+  Document,
+  HeadingLevel,
+  Packer,
+  Paragraph,
+  ShadingType,
+  Table,
+  TableCell,
+  TableRow,
+  TextRun,
+  WidthType,
+} from "docx";
+import PDFDocument from "pdfkit";
 import { CreditEngine } from "./creditEngine.js";
 import { runBenchmarkExperiments } from "./experiments.js";
 import {
@@ -119,7 +133,7 @@ export function runLiveSystemAudit(store: InMemoryStore): {
   });
   checks.push({
     id: "AUD-04",
-    control: "Reservation State Consistency (COMMITTED / RELEASED / ACTIVE parity)",
+    control: "Reservation State Consistency (COMMITTED / RELEASED / EXPIRED / ACTIVE parity)",
     passed: reservationMismatches.length === 0,
     measured: `${store.reservations.size} reservations verified`,
     detail:
@@ -179,10 +193,10 @@ export function runLiveSystemAudit(store: InMemoryStore): {
     },
     {
       req_id: "REQ-05",
-      requirement: "Timeout handling without silent loss or unfair billing",
-      design_decision: "PROVIDER_PENDING hold state + POST /v1/generations/:id/reconcile",
+      requirement: "Timeout handling & reservation TTL expiry without silent loss",
+      design_decision: "PROVIDER_PENDING hold + /reconcile + /credits/reservations/sweep TTL expiry",
       module: "src/jobService.ts",
-      test_cases: "E4",
+      test_cases: "E4, Sweep",
       status: "Verified",
     },
     {
@@ -203,10 +217,10 @@ export function runLiveSystemAudit(store: InMemoryStore): {
     },
     {
       req_id: "REQ-08",
-      requirement: "External system integration with signed event delivery",
-      design_decision: "API keys (SHA-256 hashed) + HMAC-SHA256 signed webhook deliveries",
-      module: "src/webhooks.ts",
-      test_cases: "Webhook log",
+      requirement: "API key gateway auth & HMAC-SHA256 signed event delivery",
+      design_decision: "SHA-256 hashed API keys (X-API-Key/Bearer) + signed webhook deliveries",
+      module: "src/index.ts, src/webhooks.ts",
+      test_cases: "Auth + Webhook log",
       status: "Verified",
     },
   ];
@@ -236,9 +250,9 @@ export function runLiveSystemAudit(store: InMemoryStore): {
     {
       id: "RSK-04",
       severity: "Low",
-      category: "Report Formats",
-      finding: "Exports generate live JSON, Markdown, and print-ready HTML directly (no native binary DOCX generator).",
-      mitigation: "Use Markdown/JSON export or browser Print-to-PDF from the printable HTML report endpoint.",
+      category: "Deliverable Formats",
+      finding: "DOCX, PDF, Markdown, and JSON reports are generated dynamically from live system telemetry.",
+      mitigation: "Use the Architecture & Audit export buttons to download verified deliverables at any time.",
     },
   ];
 
@@ -256,6 +270,16 @@ export function runLiveSystemAudit(store: InMemoryStore): {
 export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
   markdown: string;
   jsonPayload: Record<string, unknown>;
+  audit: ReturnType<typeof runLiveSystemAudit>;
+  benchmark: Awaited<ReturnType<typeof runBenchmarkExperiments>>;
+  liveMetrics: {
+    total_jobs: number;
+    succeeded_jobs: number;
+    goodput_rate_percent: number;
+    net_user_credits_charged: number;
+    user_credits_protected: number;
+    infra_cost_total: number;
+  };
 }> {
   const audit = runLiveSystemAudit(store);
   const benchmark = await runBenchmarkExperiments();
@@ -273,18 +297,20 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     ...credits.getBalance(u.id),
   }));
 
+  const liveMetrics = {
+    total_jobs: jobs.length,
+    succeeded_jobs: succeeded,
+    goodput_rate_percent: jobs.length > 0 ? Number(((succeeded / jobs.length) * 100).toFixed(1)) : 0,
+    net_user_credits_charged: Number(Math.max(0, charged - refunded).toFixed(2)),
+    user_credits_protected: Number(released.toFixed(2)),
+    infra_cost_total: Number(infra.toFixed(2)),
+  };
+
   const jsonPayload = {
     generated_at: new Date().toISOString(),
     system: "Success-Only Credits — Cloud Dynasty Ω (SOABI)",
     philosophy: "Generate -> Validate -> Approve -> Charge",
-    live_metrics: {
-      total_jobs: jobs.length,
-      succeeded_jobs: succeeded,
-      goodput_rate_percent: jobs.length > 0 ? Number(((succeeded / jobs.length) * 100).toFixed(1)) : 0,
-      net_user_credits_charged: Number(Math.max(0, charged - refunded).toFixed(2)),
-      user_credits_protected: Number(released.toFixed(2)),
-      infra_cost_total: Number(infra.toFixed(2)),
-    },
+    live_metrics: liveMetrics,
     wallets: usersSummary,
     independent_audit: audit,
     benchmark_e1_to_e10: benchmark,
@@ -301,10 +327,10 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     "## 1. Live System Telemetry",
     "",
     `- **Total Jobs:** ${jobs.length}`,
-    `- **Succeeded Jobs:** ${succeeded} (${jsonPayload.live_metrics.goodput_rate_percent}% Goodput)`,
-    `- **Net User Credits Charged:** ${jsonPayload.live_metrics.net_user_credits_charged}`,
-    `- **User Credits Protected (Auto-Released):** ${jsonPayload.live_metrics.user_credits_protected}`,
-    `- **Platform Infra Cost Ledger:** ${jsonPayload.live_metrics.infra_cost_total}`,
+    `- **Succeeded Jobs:** ${succeeded} (${liveMetrics.goodput_rate_percent}% Goodput)`,
+    `- **Net User Credits Charged:** ${liveMetrics.net_user_credits_charged}`,
+    `- **User Credits Protected (Auto-Released):** ${liveMetrics.user_credits_protected}`,
+    `- **Platform Infra Cost Ledger:** ${liveMetrics.infra_cost_total}`,
     "",
     "## 2. Independent System Audit",
     "",
@@ -319,6 +345,8 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     "## 3. Verified Benchmark Suite (E1–E10: Baseline A / B vs SOABI)",
     "",
     `- **Assertions Passed:** ${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases}`,
+    `- **Precision / Recall / FAR:** ${(benchmark.summary.precision * 100).toFixed(0)}% / ${(benchmark.summary.recall * 100).toFixed(0)}% / ${(benchmark.summary.false_acceptance_rate * 100).toFixed(0)}%`,
+    `- **Avg Evaluation Latency:** ${benchmark.summary.avg_eval_latency_ms} ms/job`,
     `- **Baseline A (Charge on Submit):** ${benchmark.summary.baseline_a_total} credits`,
     `- **Baseline B (Charge on HTTP 200):** ${benchmark.summary.baseline_b_total} credits`,
     `- **SOABI Charge:** ${benchmark.summary.soabi_total} credits (${benchmark.summary.user_credits_protected} credits protected)`,
@@ -349,5 +377,249 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     "",
   ];
 
-  return { markdown: lines.join("\n"), jsonPayload };
+  return { markdown: lines.join("\n"), jsonPayload, audit, benchmark, liveMetrics };
+}
+
+function makeDocxTable(headers: string[], rows: string[][]): Table {
+  const border = { style: BorderStyle.SINGLE, size: 1, color: "CBD5E1" };
+  const cellBorders = { top: border, bottom: border, left: border, right: border };
+
+  return new Table({
+    width: { size: 100, type: WidthType.PERCENTAGE },
+    rows: [
+      new TableRow({
+        tableHeader: true,
+        children: headers.map(
+          (h) =>
+            new TableCell({
+              borders: cellBorders,
+              shading: { type: ShadingType.CLEAR, fill: "F1F5F9" },
+              children: [
+                new Paragraph({
+                  children: [new TextRun({ text: h, bold: true, size: 18, color: "0F172A" })],
+                }),
+              ],
+            })
+        ),
+      }),
+      ...rows.map(
+        (r) =>
+          new TableRow({
+            children: r.map(
+              (cell) =>
+                new TableCell({
+                  borders: cellBorders,
+                  children: [
+                    new Paragraph({
+                      children: [new TextRun({ text: cell, size: 18, color: "334155" })],
+                    }),
+                  ],
+                })
+            ),
+          })
+      ),
+    ],
+  });
+}
+
+export async function buildDocxReportBuffer(store: InMemoryStore): Promise<Buffer> {
+  const { audit, benchmark, liveMetrics } = await buildLiveMarkdownReport(store);
+
+  const doc = new Document({
+    sections: [
+      {
+        children: [
+          new Paragraph({
+            heading: HeadingLevel.TITLE,
+            children: [
+              new TextRun({
+                text: "SUCCESS-ONLY CREDITS — CLOUD DYNASTY Ω (SOABI)",
+                bold: true,
+                size: 36,
+                color: "0F172A",
+              }),
+            ],
+          }),
+          new Paragraph({
+            spacing: { after: 200 },
+            children: [
+              new TextRun({
+                text: `Technical Architecture, Live Audit & Benchmark Report | Generated ${audit.audited_at}`,
+                size: 20,
+                color: "475569",
+              }),
+            ],
+          }),
+          new Paragraph({
+            spacing: { after: 280 },
+            children: [
+              new TextRun({ text: "Core Philosophy: ", bold: true, size: 22 }),
+              new TextRun({
+                text: "Generate → Validate → Approve → Charge (NO QUALITY APPROVAL = NO FINAL USER CREDIT CHARGE)",
+                size: 22,
+                color: "B45309",
+              }),
+            ],
+          }),
+          new Paragraph({ heading: HeadingLevel.HEADING_1, text: "1. Live System Telemetry" }),
+          makeDocxTable(
+            ["Metric", "Verified Live Value"],
+            [
+              ["Total Jobs Executed", String(liveMetrics.total_jobs)],
+              [
+                "Succeeded Jobs & Goodput Rate",
+                `${liveMetrics.succeeded_jobs} (${liveMetrics.goodput_rate_percent}%)`,
+              ],
+              ["Net User Credits Charged", String(liveMetrics.net_user_credits_charged)],
+              ["User Credits Protected (Auto-Released)", String(liveMetrics.user_credits_protected)],
+              ["Isolated Platform Infra Cost Ledger", String(liveMetrics.infra_cost_total)],
+            ]
+          ),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 280 },
+            text: `2. Independent Audit Controls (${audit.overall_status}: ${audit.checks_passed}/${audit.total_checks})`,
+          }),
+          makeDocxTable(
+            ["ID", "Control", "Result", "Measured Evidence"],
+            audit.checks.map((c) => [c.id, c.control, c.passed ? "PASS" : "FAIL", c.measured])
+          ),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 280 },
+            text: `3. Verified Benchmark Suite E1–E10 (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`,
+          }),
+          new Paragraph({
+            spacing: { after: 140 },
+            children: [
+              new TextRun({
+                text: `Baseline A (Submit): ${benchmark.summary.baseline_a_total} cr | Baseline B (HTTP 200): ${benchmark.summary.baseline_b_total} cr | SOABI Charge: ${benchmark.summary.soabi_total} cr | Protected: ${benchmark.summary.user_credits_protected} cr | Precision: ${(benchmark.summary.precision * 100).toFixed(0)}% | Recall: ${(benchmark.summary.recall * 100).toFixed(0)}% | Avg Latency: ${benchmark.summary.avg_eval_latency_ms} ms/job`,
+                size: 19,
+                color: "334155",
+              }),
+            ],
+          }),
+          makeDocxTable(
+            ["ID", "Scenario", "Status", "Base A", "Base B", "SOABI", "Released", "Pass"],
+            benchmark.cases.map((c) => [
+              c.id,
+              c.name,
+              c.actual_status,
+              String(c.baseline_a_charge),
+              String(c.baseline_b_charge),
+              String(c.soabi_charge),
+              String(c.released_credits),
+              c.passed_assertion ? "PASS" : "FAIL",
+            ])
+          ),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 280 },
+            text: "4. Requirements Traceability Matrix",
+          }),
+          makeDocxTable(
+            ["Req", "Requirement", "Module", "Tests", "Status"],
+            audit.traceability_matrix.map((r) => [
+              r.req_id,
+              r.requirement,
+              r.module,
+              r.test_cases,
+              r.status,
+            ])
+          ),
+          new Paragraph({
+            heading: HeadingLevel.HEADING_1,
+            spacing: { before: 280 },
+            text: "5. Scope & Risk Register",
+          }),
+          makeDocxTable(
+            ["ID", "Severity", "Category", "Finding", "Mitigation"],
+            audit.risk_register.map((rk) => [
+              rk.id,
+              rk.severity,
+              rk.category,
+              rk.finding,
+              rk.mitigation,
+            ])
+          ),
+        ],
+      },
+    ],
+  });
+
+  return Packer.toBuffer(doc);
+}
+
+export async function buildPdfReportBuffer(store: InMemoryStore): Promise<Buffer> {
+  const { audit, benchmark, liveMetrics } = await buildLiveMarkdownReport(store);
+
+  return new Promise<Buffer>((resolve, reject) => {
+    const doc = new PDFDocument({ margin: 48, size: "A4" });
+    const chunks: Buffer[] = [];
+    doc.on("data", (chunk: Buffer) => chunks.push(chunk));
+    doc.on("end", () => resolve(Buffer.concat(chunks)));
+    doc.on("error", reject);
+
+    doc.font("Helvetica-Bold").fontSize(18).fillColor("#0f172a")
+      .text("SUCCESS-ONLY CREDITS — CLOUD DYNASTY Ω (SOABI)");
+    doc.moveDown(0.3);
+    doc.font("Helvetica").fontSize(10).fillColor("#475569")
+      .text(`Technical Architecture, Independent Audit & Benchmark Report | Generated ${audit.audited_at}`);
+    doc.font("Helvetica-Bold").fontSize(10.5).fillColor("#b45309")
+      .text("Philosophy: Generate → Validate → Approve → Charge (NO QUALITY APPROVAL = NO FINAL CHARGE)");
+    doc.moveDown(1);
+
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("1. Live System Telemetry");
+    doc.moveDown(0.3);
+    doc.font("Helvetica").fontSize(10).fillColor("#1e293b")
+      .text(`• Total Jobs: ${liveMetrics.total_jobs}   |   Succeeded: ${liveMetrics.succeeded_jobs} (${liveMetrics.goodput_rate_percent}% Goodput)`)
+      .text(`• Net User Credits Charged: ${liveMetrics.net_user_credits_charged}   |   Protected (Released): ${liveMetrics.user_credits_protected}`)
+      .text(`• Isolated Platform Infra Cost Ledger: ${liveMetrics.infra_cost_total}`);
+    doc.moveDown(0.9);
+
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a")
+      .text(`2. Independent Live Audit (${audit.overall_status}: ${audit.checks_passed}/${audit.total_checks})`);
+    doc.moveDown(0.3);
+    for (const c of audit.checks) {
+      doc.font("Helvetica-Bold").fontSize(9.5).fillColor(c.passed ? "#16a34a" : "#dc2626")
+        .text(`[${c.passed ? "PASS" : "FAIL"}] ${c.id}: ${c.control}`, { continued: false });
+      doc.font("Helvetica").fontSize(9).fillColor("#475569")
+        .text(`   Measured: ${c.measured} — ${c.detail}`);
+    }
+    doc.moveDown(0.9);
+
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a")
+      .text(`3. Executed E1–E10 Benchmark Suite (${benchmark.summary.assertions_passed}/${benchmark.summary.total_cases} Passed)`);
+    doc.moveDown(0.3);
+    doc.font("Helvetica").fontSize(9.5).fillColor("#1e293b")
+      .text(`Baseline A (Submit): ${benchmark.summary.baseline_a_total} cr   |   Baseline B (HTTP 200): ${benchmark.summary.baseline_b_total} cr   |   SOABI Charge: ${benchmark.summary.soabi_total} cr`)
+      .text(`User Credits Protected: ${benchmark.summary.user_credits_protected} cr   |   Precision: ${(benchmark.summary.precision * 100).toFixed(0)}%   |   Recall: ${(benchmark.summary.recall * 100).toFixed(0)}%   |   Avg Latency: ${benchmark.summary.avg_eval_latency_ms} ms/job`);
+    doc.moveDown(0.4);
+    for (const c of benchmark.cases) {
+      doc.font("Courier").fontSize(8.5).fillColor("#0f172a")
+        .text(`${c.id.padEnd(4)} ${c.name.slice(0, 34).padEnd(36)} ${c.actual_status.padEnd(9)} BaseA:${String(c.baseline_a_charge).padStart(3)} BaseB:${String(c.baseline_b_charge).padStart(3)} SOABI:${String(c.soabi_charge).padStart(3)} Rel:${String(c.released_credits).padStart(3)} [${c.passed_assertion ? "PASS" : "FAIL"}]`);
+    }
+    doc.moveDown(0.9);
+
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("4. Requirements Traceability Matrix");
+    doc.moveDown(0.3);
+    for (const r of audit.traceability_matrix) {
+      doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a")
+        .text(`${r.req_id} (${r.status}) — ${r.requirement}`);
+      doc.font("Helvetica").fontSize(8.5).fillColor("#475569")
+        .text(`   Module: ${r.module} | Tests: ${r.test_cases} | ${r.design_decision}`);
+    }
+    doc.moveDown(0.9);
+
+    doc.font("Helvetica-Bold").fontSize(13).fillColor("#0f172a").text("5. Scope & Risk Register");
+    doc.moveDown(0.3);
+    for (const rk of audit.risk_register) {
+      doc.font("Helvetica-Bold").fontSize(9).fillColor("#0f172a")
+        .text(`${rk.id} [${rk.severity}] ${rk.category}: ${rk.finding}`);
+      doc.font("Helvetica").fontSize(8.5).fillColor("#475569")
+        .text(`   Mitigation: ${rk.mitigation}`);
+    }
+
+    doc.end();
+  });
 }

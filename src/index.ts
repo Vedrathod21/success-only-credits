@@ -14,7 +14,12 @@ import {
   utcnow,
 } from "./models.js";
 import { listProviders } from "./provider.js";
-import { buildLiveMarkdownReport, runLiveSystemAudit } from "./architectureAudit.js";
+import {
+  buildDocxReportBuffer,
+  buildLiveMarkdownReport,
+  buildPdfReportBuffer,
+  runLiveSystemAudit,
+} from "./architectureAudit.js";
 import { seedInitialState } from "./seed.js";
 import { renderConsoleHtml } from "./ui.js";
 import { WEBHOOK_EVENT_TYPES } from "./webhooks.js";
@@ -119,7 +124,7 @@ app.get("/", (req: Request, res: Response) => {
       "POST /v1/webhooks",
       "POST /v1/experiments/run",
       "GET /v1/architecture/audit",
-      "GET /v1/export/report?format=json|markdown",
+      "GET /v1/export/report?format=docx|pdf|markdown|json",
       "GET /v1/audit-logs",
     ],
   });
@@ -833,6 +838,23 @@ app.get("/v1/architecture/audit", (_req: Request, res: Response) => {
 app.get("/v1/export/report", async (req: Request, res: Response) => {
   const format = typeof req.query.format === "string" ? req.query.format.toLowerCase() : "json";
   try {
+    if (format === "docx") {
+      const buf = await buildDocxReportBuffer(defaultStore);
+      res.setHeader(
+        "Content-Type",
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+      );
+      res.setHeader("Content-Disposition", 'attachment; filename="soabi-architecture-audit-report.docx"');
+      res.send(buf);
+      return;
+    }
+    if (format === "pdf") {
+      const buf = await buildPdfReportBuffer(defaultStore);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", 'attachment; filename="soabi-architecture-audit-report.pdf"');
+      res.send(buf);
+      return;
+    }
     const { markdown, jsonPayload } = await buildLiveMarkdownReport(defaultStore);
     if (format === "markdown" || format === "md") {
       res.setHeader("Content-Type", "text/markdown; charset=utf-8");

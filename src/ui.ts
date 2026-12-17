@@ -1079,9 +1079,10 @@ export function renderConsoleHtml(): string {
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
               <button class="btn btn-secondary" onclick="refreshArchitectureAudit()">Re-Run Live Audit</button>
-              <a class="btn btn-secondary" href="/v1/export/report?format=markdown" download="soabi-architecture-audit-report.md" style="text-decoration:none;">Export Markdown (.md)</a>
+              <a class="btn btn-accent" href="/v1/export/report?format=docx" download="soabi-architecture-audit-report.docx" style="text-decoration:none;">Export DOCX</a>
+              <a class="btn btn-primary" href="/v1/export/report?format=pdf" download="soabi-architecture-audit-report.pdf" style="text-decoration:none;">Export PDF</a>
+              <a class="btn btn-secondary" href="/v1/export/report?format=markdown" download="soabi-architecture-audit-report.md" style="text-decoration:none;">Export Markdown</a>
               <a class="btn btn-secondary" href="/v1/export/report?format=json&download=1" download="soabi-architecture-audit-report.json" style="text-decoration:none;">Export JSON</a>
-              <button class="btn btn-primary" onclick="window.print()">Print / Save PDF</button>
             </div>
           </div>
 
@@ -1149,6 +1150,47 @@ export function renderConsoleHtml(): string {
                 <text x="344" y="205" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Isolated Platform Infra Cost Ledger (walletId = null)</text>
                 <text x="344" y="224" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">Records GPU compute, retry, and evaluation expenses independently of user wallet balances</text>
               </svg>
+            </div>
+          </div>
+
+          <div class="two-col" style="margin-bottom:20px;">
+            <div class="panel">
+              <h2 class="panel-title">Figure 2 — Cross-Disciplinary Knowledge Graph</h2>
+              <svg viewBox="0 0 480 210" width="100%" role="img" aria-label="SOABI cross-disciplinary dependency graph">
+                <line x1="90" y1="50" x2="240" y2="50" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="240" y1="50" x2="390" y2="50" stroke="#94a3b8" stroke-width="1.5" />
+                <line x1="240" y1="50" x2="155" y2="155" stroke="#d97706" stroke-width="1.5" />
+                <line x1="240" y1="50" x2="325" y2="155" stroke="#16a34a" stroke-width="1.5" />
+                <line x1="155" y1="155" x2="325" y2="155" stroke="#475569" stroke-width="1.5" />
+
+                <rect x="20" y="26" width="140" height="48" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <text x="90" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">AI &amp; LLM Infra</text>
+                <text x="90" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">Provider Adapters</text>
+
+                <rect x="170" y="26" width="140" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
+                <text x="240" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Quality Gate QA</text>
+                <text x="240" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#92400e">Ajv + HITL Policy</text>
+
+                <rect x="320" y="26" width="140" height="48" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
+                <text x="390" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Credit &amp; Billing</text>
+                <text x="390" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">Hold / Commit</text>
+
+                <rect x="75" y="130" width="160" height="48" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
+                <text x="155" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Dual Ledger Audit</text>
+                <text x="155" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803d">User vs Infra Cost</text>
+
+                <rect x="255" y="130" width="150" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
+                <text x="330" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Trust &amp; Security</text>
+                <text x="330" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#475569">HMAC + Abuse Guard</text>
+              </svg>
+            </div>
+
+            <div class="panel">
+              <h2 class="panel-title">
+                <span>Figure 3 — Live Billing Comparison (E1–E10 Benchmark)</span>
+                <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="archChartCaption">Executed live</span>
+              </h2>
+              <svg id="archCostChart" viewBox="0 0 480 210" width="100%" role="img" aria-label="User credit billing comparison chart"></svg>
             </div>
           </div>
 
@@ -1856,9 +1898,36 @@ export function renderConsoleHtml(): string {
       const statusEl = document.getElementById("archAuditStatus");
       if (!statusEl) return;
       try {
-        const data = await fetch("/v1/architecture/audit").then(r => r.json());
+        const [data, report] = await Promise.all([
+          fetch("/v1/architecture/audit").then(r => r.json()),
+          fetch("/v1/export/report?format=json").then(r => r.json()),
+        ]);
         statusEl.textContent = data.overall_status + " · " + data.checks_passed + "/" + data.total_checks + " Controls Verified";
         statusEl.className = "status-text " + (data.overall_status === "PASS" ? "status-pass" : "status-fail");
+
+        // Populate live SVG cost comparison chart from executed E1-E10 summary
+        const s = (report.benchmark_e1_to_e10 && report.benchmark_e1_to_e10.summary) || {};
+        const bars = [
+          { label: "Baseline A (Submit)", val: Number(s.baseline_a_total || 0), color: "#94a3b8" },
+          { label: "Baseline B (HTTP 200)", val: Number(s.baseline_b_total || 0), color: "#64748b" },
+          { label: "SOABI User Charge", val: Number(s.soabi_total || 0), color: "#16a34a" },
+          { label: "Credits Protected", val: Number(s.user_credits_protected || 0), color: "#d97706" },
+        ];
+        const maxVal = Math.max(10, ...bars.map(b => b.val));
+        const chartSvg = document.getElementById("archCostChart");
+        if (chartSvg) {
+          chartSvg.innerHTML = bars.map((b, idx) => {
+            const y = 18 + idx * 46;
+            const barW = Math.round((b.val / maxVal) * 230);
+            return '<text x="8" y="' + (y + 18) + '" font-size="11.5" font-weight="600" fill="#334155">' + b.label + '</text>' +
+              '<rect x="168" y="' + (y + 4) + '" width="' + barW + '" height="20" rx="4" fill="' + b.color + '" />' +
+              '<text x="' + (176 + barW) + '" y="' + (y + 18) + '" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#0f172a">' + fmtNum(b.val) + ' cr</text>';
+          }).join("");
+        }
+        const cap = document.getElementById("archChartCaption");
+        if (cap && s.assertions_passed !== undefined) {
+          cap.textContent = s.assertions_passed + "/" + s.total_cases + " Passed · " + s.avg_eval_latency_ms + "ms/job";
+        }
 
         document.getElementById("archAuditBody").innerHTML = (data.checks || []).map(c =>
           '<tr>' +
