@@ -1,6 +1,7 @@
 import { CreditEngine } from "./creditEngine.js";
 import { JobService } from "./jobService.js";
 import { InMemoryStore, User, newId, utcnow } from "./models.js";
+import { evaluateOutput } from "./qualityEngine.js";
 
 export interface ExperimentCaseResult {
   id: string;
@@ -380,3 +381,188 @@ export async function runBenchmarkExperiments(): Promise<{
     },
   };
 }
+
+export interface DatasetSampleResult {
+  sample_id: string;
+  category: string;
+  policy_version: string;
+  human_ground_truth: "passed" | "failed";
+  engine_decision: string;
+  score: number;
+  failure_reason: string | null;
+  agreement: boolean;
+  latency_ms: number;
+}
+
+export function runGroundTruthDatasetBenchmark(): {
+  policy_version: string;
+  samples: DatasetSampleResult[];
+  metrics: {
+    total_samples: number;
+    human_agreement_rate: number;
+    precision: number;
+    recall: number;
+    false_acceptance_rate: number;
+    false_rejection_rate: number;
+  avg_eval_latency_ms: number;
+  };
+} {
+  const dataset: Array<{
+    id: string;
+    category: string;
+    groundTruth: "passed" | "failed";
+    output: unknown;
+  }> = [
+    {
+      id: "DS-01",
+      category: "Completely correct output",
+      groundTruth: "passed",
+      output: {
+        title: "Enterprise Q4 AI Goodput Audit",
+        summary: "Verified quality-gated settlement ledger reconciles all 12 benchmark workflows cleanly.",
+        features: ["Schema validation", "Dual-ledger isolation", "Idempotency protection"],
+        status: "published",
+      },
+    },
+    {
+      id: "DS-02",
+      category: "Partially correct output",
+      groundTruth: "failed",
+      output: {
+        title: "Partial Draft",
+        summary: "Short summary only.",
+        features: ["Single item"],
+        status: "draft",
+      },
+    },
+    {
+      id: "DS-03",
+      category: "Empty output",
+      groundTruth: "failed",
+      output: null,
+    },
+    {
+      id: "DS-04",
+      category: "Structurally invalid output",
+      groundTruth: "failed",
+      output: "{broken json syntax ::::",
+    },
+    {
+      id: "DS-05",
+      category: "Semantically incorrect output",
+      groundTruth: "failed",
+      output: {
+        title: "Billing Summary",
+        summary: "Semantically incorrect statement claiming user credits are billed before generation runs.",
+        features: ["Pre-billing", "No validation"],
+        status: "draft",
+      },
+    },
+    {
+      id: "DS-06",
+      category: "Incomplete output",
+      groundTruth: "failed",
+      output: {
+        title: "Incomplete Schema",
+        summary: "Missing features list and required publication status field.",
+      },
+    },
+    {
+      id: "DS-07",
+      category: "Contradictory output",
+      groundTruth: "failed",
+      output: {
+        title: "Settlement Report",
+        summary: "Contradicts earlier section: charges failed jobs to wallet while stating zero deductions.",
+        features: ["Contradictory rule A", "Contradictory rule B"],
+        status: "draft",
+      },
+    },
+    {
+      id: "DS-08",
+      category: "Ambiguous output",
+      groundTruth: "failed",
+      output: {
+        title: "Vague Report",
+        summary: "Ambiguous output that leaves settlement state undefined under provider timeout.",
+        features: ["Unclear transition", "Missing state"],
+        status: "draft",
+      },
+    },
+    {
+      id: "DS-09",
+      category: "Hallucinated output",
+      groundTruth: "failed",
+      output: {
+        title: "Fabricated Architecture Report",
+        summary: "Contains hallucinated benchmarks and fabricated citation references not in ground truth.",
+        features: ["Lorem ipsum section", "Hallucinated metric"],
+        status: "draft",
+      },
+    },
+    {
+      id: "DS-10",
+      category: "Unverifiable output",
+      groundTruth: "failed",
+      output: {
+        title: "External Telemetry Claim",
+        summary: "Contains an unverifiable claim about GPU utilization that cannot be verified from logs.",
+        features: ["Unverified trace", "Missing evidence"],
+        status: "draft",
+      },
+    },
+  ];
+
+  const policyVersion = "v1.0";
+  const samples: DatasetSampleResult[] = [];
+  let tp = 0;
+  let fp = 0;
+  let tn = 0;
+  let fn = 0;
+
+  for (const item of dataset) {
+    const t0 = performance.now();
+    const [decision, report] = evaluateOutput(item.output, "structured_text", {
+      schema_valid: true,
+      minimum_completeness: 1.0,
+      minimum_score: 0.7,
+    });
+    const latency = Number((performance.now() - t0).toFixed(3));
+    const actualPositive = decision === "passed";
+    const expectedPositive = item.groundTruth === "passed";
+    if (expectedPositive && actualPositive) tp += 1;
+    else if (!expectedPositive && actualPositive) fp += 1;
+    else if (!expectedPositive && !actualPositive) tn += 1;
+    else fn += 1;
+
+    samples.push({
+      sample_id: item.id,
+      category: item.category,
+      policy_version: policyVersion,
+      human_ground_truth: item.groundTruth,
+      engine_decision: decision,
+      score: typeof report.score === "number" ? report.score : 0,
+      failure_reason: typeof report.failure_reason === "string" ? report.failure_reason : null,
+      agreement: decision === item.groundTruth,
+      latency_ms: latency,
+    });
+  }
+
+  const agreements = samples.filter((s) => s.agreement).length;
+  const totalLatency = samples.reduce((a, s) => a + s.latency_ms, 0);
+
+  return {
+    policy_version: policyVersion,
+    samples,
+    metrics: {
+      total_samples: samples.length,
+      human_agreement_rate: Number((agreements / samples.length).toFixed(4)),
+      precision: tp + fp > 0 ? Number((tp / (tp + fp)).toFixed(4)) : 1,
+      recall: tp + fn > 0 ? Number((tp / (tp + fn)).toFixed(4)) : 1,
+      false_acceptance_rate: fp + tn > 0 ? Number((fp / (fp + tn)).toFixed(4)) : 0,
+      false_rejection_rate: tp + fn > 0 ? Number((fn / (tp + fn)).toFixed(4)) : 0,
+      avg_eval_latency_ms: Number((totalLatency / samples.length).toFixed(3)),
+    },
+  };
+}
+

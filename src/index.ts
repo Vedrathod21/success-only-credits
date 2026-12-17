@@ -3,7 +3,7 @@ import express, { Request, Response } from "express";
 import cors from "cors";
 import { settings } from "./config.js";
 import { CreditEngine, CreditEngineError, InsufficientCreditsError } from "./creditEngine.js";
-import { runBenchmarkExperiments } from "./experiments.js";
+import { runBenchmarkExperiments, runGroundTruthDatasetBenchmark } from "./experiments.js";
 import { AbuseGuardError, JobService, JobServiceError } from "./jobService.js";
 import {
   GenerationJob,
@@ -123,6 +123,7 @@ app.get("/", (req: Request, res: Response) => {
       "GET /v1/webhooks",
       "POST /v1/webhooks",
       "POST /v1/experiments/run",
+      "POST /v1/research/dataset/evaluate",
       "GET /v1/architecture/audit",
       "GET /v1/export/report?format=docx|pdf|markdown|json",
       "GET /v1/audit-logs",
@@ -811,6 +812,24 @@ app.post("/v1/experiments/run", async (_req: Request, res: Response) => {
     const message = err instanceof Error ? err.message : String(err);
     res.status(500).json({ detail: message });
   }
+});
+
+app.post("/v1/research/dataset/evaluate", (_req: Request, res: Response) => {
+  const result = runGroundTruthDatasetBenchmark();
+  defaultStore.auditLogs.push({
+    id: newId(),
+    entityType: "research_dataset",
+    entityId: "DS-01..DS-10",
+    action: "dataset_evaluated",
+    actor: "research_team",
+    details: result.metrics,
+    createdAt: utcnow(),
+  });
+  res.json(result);
+});
+
+app.get("/v1/research/dataset/evaluate", (_req: Request, res: Response) => {
+  res.json(runGroundTruthDatasetBenchmark());
 });
 
 app.get("/v1/audit-logs", (_req: Request, res: Response) => {

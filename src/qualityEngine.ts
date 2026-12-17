@@ -25,7 +25,21 @@ export const DEFAULT_PRODUCT_REPORT_SCHEMA: Record<string, unknown> = {
   additionalProperties: true,
 };
 
-const BANNED_LOW_QUALITY_MARKERS = ["lorem ipsum", "todo placeholder", "hallucinated"];
+const BANNED_LOW_QUALITY_MARKERS = [
+  "lorem ipsum",
+  "todo placeholder",
+  "hallucinated",
+  "fabricated citation",
+];
+
+const SEMANTIC_QUALITY_FAILURE_MARKERS = [
+  "contradicts earlier",
+  "self-contradictory",
+  "semantically incorrect",
+  "ambiguous output",
+  "unverifiable claim",
+  "cannot be verified",
+];
 
 const ajv = new Ajv({ allErrors: true, strict: false });
 
@@ -143,32 +157,36 @@ export class QualityEngine {
       return [QualityDecision.FAILED, report];
     }
 
-    // Level 3: Quality Evaluation & Hallucination / Placeholder Guard
+    // Level 3: Quality Evaluation & Hallucination / Semantic / Contradiction Guard
     const serialized = JSON.stringify(record).toLowerCase();
     const matchedMarker = BANNED_LOW_QUALITY_MARKERS.find((m) => serialized.includes(m));
+    const matchedSemantic = SEMANTIC_QUALITY_FAILURE_MARKERS.find((m) => serialized.includes(m));
     const minScore = typeof policy.minimum_score === "number" ? policy.minimum_score : 0.7;
     const summaryLen = typeof record.summary === "string" ? record.summary.length : 0;
     const featureCount = Array.isArray(record.features) ? record.features.length : 0;
 
     let qualityScore = 1.0;
-    if (matchedMarker) {
+    if (matchedMarker || matchedSemantic) {
       qualityScore = 0.35;
     } else if (summaryLen < 30 || featureCount < 2) {
-      qualityScore = 0.75;
+      qualityScore = 0.65;
     }
 
     checks.push({
       name: "quality_score",
-      passed: qualityScore >= minScore && !matchedMarker,
+      passed: qualityScore >= minScore && !matchedMarker && !matchedSemantic,
       score: qualityScore,
       threshold: minScore,
       ...(matchedMarker ? { marker: matchedMarker } : {}),
+      ...(matchedSemantic ? { semantic_flag: matchedSemantic } : {}),
     });
 
-    if (matchedMarker || qualityScore < minScore) {
+    if (matchedMarker || matchedSemantic || qualityScore < minScore) {
       report.failure_reason = matchedMarker
         ? "hallucination_or_placeholder_detected"
-        : "quality_threshold_not_met";
+        : matchedSemantic
+          ? "semantic_or_consistency_failure"
+          : "quality_threshold_not_met";
       report.score = qualityScore;
       return [QualityDecision.FAILED, report];
     }

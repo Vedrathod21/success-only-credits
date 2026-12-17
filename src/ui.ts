@@ -943,9 +943,12 @@ export function renderConsoleHtml(): string {
           <div class="section-head">
             <div>
               <h1 class="section-title">Goodput Unit Economics &amp; Baseline Experiments</h1>
-              <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, plus run automated E1–E12 verification tests.</p>
+              <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, evaluate the 10-category labeled ground-truth dataset, and model platform margin.</p>
             </div>
-            <button class="btn btn-accent" id="runExpBtn" onclick="runExperiments()">Run E1–E12 Experiment Suite</button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-secondary" id="runDatasetBtn" onclick="runDatasetEval()">Evaluate 10-Category Dataset</button>
+              <button class="btn btn-accent" id="runExpBtn" onclick="runExperiments()">Run E1–E12 Experiment Suite</button>
+            </div>
           </div>
 
           <div class="kpi-grid">
@@ -968,6 +971,81 @@ export function renderConsoleHtml(): string {
               <div class="kpi-label">Platform Net Margin</div>
               <div class="kpi-value" id="econMargin">—</div>
               <div class="kpi-meta">Net revenue minus infra ledger</div>
+            </div>
+          </div>
+
+          <!-- Section 17 Unit Economics & Expected Cost Simulator -->
+          <div class="panel" style="margin-bottom:20px;">
+            <h2 class="panel-title">
+              <span>SOABI Expected Cost &amp; Contribution Margin Model (Blueprint §17)</span>
+              <span id="econSimStatus" class="status-text status-pass">Viable Margin</span>
+            </h2>
+            <div class="two-col" style="grid-template-columns:7fr 5fr;gap:20px;">
+              <div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="simUserCharge">User Charge per Approved Job (₹ / cr)</label>
+                    <input id="simUserCharge" type="number" step="0.1" value="3.00" oninput="recomputeEconomics()" />
+                  </div>
+                  <div class="field">
+                    <label for="simProviderCost">AI Provider Cost per Attempt (₹ / cr)</label>
+                    <input id="simProviderCost" type="number" step="0.1" value="2.00" oninput="recomputeEconomics()" />
+                  </div>
+                </div>
+                <div class="field-row">
+                  <div class="field">
+                    <label for="simEvalCost">Quality Eval + Infra Overhead (₹ / cr)</label>
+                    <input id="simEvalCost" type="number" step="0.05" value="0.30" oninput="recomputeEconomics()" />
+                  </div>
+                  <div class="field">
+                    <label for="simSuccessProb">Goodput Success Probability (%)</label>
+                    <input id="simSuccessProb" type="number" min="1" max="100" step="1" value="85" oninput="recomputeEconomics()" />
+                  </div>
+                </div>
+              </div>
+              <div class="flow-list" style="margin:0;">
+                <div class="flow-row">
+                  <span>Expected Cost per Attempt</span>
+                  <span class="mono" id="simExpectedCost">—</span>
+                </div>
+                <div class="flow-row">
+                  <span>Expected Revenue per Attempt</span>
+                  <span class="mono" id="simExpectedRev">—</span>
+                </div>
+                <div class="flow-row">
+                  <span>Net Contribution per Attempt</span>
+                  <span class="mono" id="simContribution">—</span>
+                </div>
+                <div class="flow-row">
+                  <span>Break-Even Goodput Rate</span>
+                  <span class="mono" id="simBreakEven">—</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="datasetResultPanel" class="panel" style="margin-bottom:20px;display:none;">
+            <h2 class="panel-title">
+              <span>10-Category Ground-Truth Quality Calibration (§15)</span>
+              <span id="datasetSummaryText" class="status-text status-pass"></span>
+            </h2>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Ground-Truth Category</th>
+                    <th>Policy</th>
+                    <th>Human Label</th>
+                    <th>Engine Decision</th>
+                    <th class="num">Score</th>
+                    <th>Reason</th>
+                    <th class="num">Latency</th>
+                    <th>Match</th>
+                  </tr>
+                </thead>
+                <tbody id="datasetTableBody"></tbody>
+              </table>
             </div>
           </div>
 
@@ -1760,6 +1838,68 @@ export function renderConsoleHtml(): string {
       await loadAllData();
     }
 
+    function recomputeEconomics() {
+      const revEl = document.getElementById("simUserCharge");
+      if (!revEl) return;
+      const charge = Number(revEl.value || 0);
+      const prov = Number(document.getElementById("simProviderCost").value || 0);
+      const evalCost = Number(document.getElementById("simEvalCost").value || 0);
+      const pSuccess = Math.min(1, Math.max(0.01, Number(document.getElementById("simSuccessProb").value || 85) / 100));
+      const expectedCost = prov * pSuccess + prov * (1 - pSuccess) + evalCost;
+      const expectedRev = charge * pSuccess;
+      const contribution = expectedRev - expectedCost;
+      const breakEven = charge > 0 ? Math.min(999, (expectedCost / charge) * 100) : 100;
+
+      document.getElementById("simExpectedCost").textContent = expectedCost.toFixed(2);
+      document.getElementById("simExpectedRev").textContent = expectedRev.toFixed(2);
+      const contribEl = document.getElementById("simContribution");
+      contribEl.textContent = (contribution >= 0 ? "+" : "") + contribution.toFixed(2);
+      contribEl.className = "mono " + (contribution >= 0 ? "status-pass" : "status-fail");
+      document.getElementById("simBreakEven").textContent = breakEven <= 100 ? breakEven.toFixed(1) + "%" : "Unprofitable (>100%)";
+
+      const stEl = document.getElementById("econSimStatus");
+      if (contribution >= 0) {
+        stEl.textContent = "Profitable (+ " + contribution.toFixed(2) + " / attempt)";
+        stEl.className = "status-text status-pass";
+      } else {
+        stEl.textContent = "Deficit (" + contribution.toFixed(2) + " / attempt)";
+        stEl.className = "status-text status-fail";
+      }
+    }
+
+    async function runDatasetEval() {
+      const btn = document.getElementById("runDatasetBtn");
+      btn.disabled = true;
+      try {
+        const res = await fetch("/v1/research/dataset/evaluate", { method: "POST" }).then(r => r.json());
+        const panel = document.getElementById("datasetResultPanel");
+        panel.style.display = "block";
+        const m = res.metrics || {};
+        document.getElementById("datasetSummaryText").textContent =
+          "Agreement " + ((m.human_agreement_rate || 0) * 100).toFixed(0) + "% · " +
+          "Precision " + ((m.precision || 0) * 100).toFixed(0) + "% · Recall " + ((m.recall || 0) * 100).toFixed(0) + "% · " +
+          "FAR " + ((m.false_acceptance_rate || 0) * 100).toFixed(0) + "% · " +
+          (m.avg_eval_latency_ms || 0) + "ms avg";
+
+        document.getElementById("datasetTableBody").innerHTML = (res.samples || []).map(s =>
+          '<tr>' +
+            '<td class="mono">' + s.sample_id + '</td>' +
+            '<td>' + s.category + '</td>' +
+            '<td class="mono">' + s.policy_version + '</td>' +
+            '<td><span class="status-text ' + statusClass(s.human_ground_truth) + '">' + s.human_ground_truth + '</span></td>' +
+            '<td><span class="status-text ' + statusClass(s.engine_decision) + '">' + s.engine_decision + '</span></td>' +
+            '<td class="num">' + Number(s.score || 0).toFixed(2) + '</td>' +
+            '<td class="mono" style="font-size:11.5px;color:var(--text-muted);">' + (s.failure_reason || "—") + '</td>' +
+            '<td class="num">' + s.latency_ms + 'ms</td>' +
+            '<td><span class="status-text ' + (s.agreement ? "status-pass" : "status-fail") + '">' + (s.agreement ? "AGREE" : "MISMATCH") + '</span></td>' +
+          '</tr>'
+        ).join("");
+        await refreshUserScopedData();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
     async function runExperiments() {
       const btn = document.getElementById("runExpBtn");
       btn.disabled = true;
@@ -1994,6 +2134,7 @@ export function renderConsoleHtml(): string {
       await loadAllData();
     }
 
+    recomputeEconomics();
     loadAllData();
   </script>
 </body>

@@ -13,7 +13,7 @@ import {
 } from "docx";
 import PDFDocument from "pdfkit";
 import { CreditEngine } from "./creditEngine.js";
-import { runBenchmarkExperiments } from "./experiments.js";
+import { runBenchmarkExperiments, runGroundTruthDatasetBenchmark } from "./experiments.js";
 import {
   InMemoryStore,
   JobStatus,
@@ -272,6 +272,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
   jsonPayload: Record<string, unknown>;
   audit: ReturnType<typeof runLiveSystemAudit>;
   benchmark: Awaited<ReturnType<typeof runBenchmarkExperiments>>;
+  datasetBenchmark: ReturnType<typeof runGroundTruthDatasetBenchmark>;
   liveMetrics: {
     total_jobs: number;
     succeeded_jobs: number;
@@ -283,6 +284,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
 }> {
   const audit = runLiveSystemAudit(store);
   const benchmark = await runBenchmarkExperiments();
+  const datasetBenchmark = runGroundTruthDatasetBenchmark();
   const credits = new CreditEngine(store);
 
   const jobs = Array.from(store.jobs.values());
@@ -315,6 +317,7 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
     independent_audit: audit,
     benchmark_e1_to_e10: benchmark,
     benchmark_e1_to_e12: benchmark,
+    ground_truth_dataset_10cat: datasetBenchmark,
   };
 
   const lines: string[] = [
@@ -388,9 +391,15 @@ export async function buildLiveMarkdownReport(store: InMemoryStore): Promise<{
       (rk) => `| ${rk.id} | ${rk.severity} | ${rk.category} | ${rk.finding} | ${rk.mitigation} |`
     ),
     "",
+    "## 8. 10-Category Ground-Truth Quality Dataset Calibration",
+    "",
+    `- **Policy Version:** ${datasetBenchmark.policy_version}`,
+    `- **Human Agreement Rate:** ${(datasetBenchmark.metrics.human_agreement_rate * 100).toFixed(0)}% (${datasetBenchmark.metrics.total_samples}/10 samples)`,
+    `- **Precision / Recall / FAR / FRR:** ${(datasetBenchmark.metrics.precision * 100).toFixed(0)}% / ${(datasetBenchmark.metrics.recall * 100).toFixed(0)}% / ${(datasetBenchmark.metrics.false_acceptance_rate * 100).toFixed(0)}% / ${(datasetBenchmark.metrics.false_rejection_rate * 100).toFixed(0)}%`,
+    "",
   ];
 
-  return { markdown: lines.join("\n"), jsonPayload, audit, benchmark, liveMetrics };
+  return { markdown: lines.join("\n"), jsonPayload, audit, benchmark, datasetBenchmark, liveMetrics };
 }
 
 function makeDocxTable(headers: string[], rows: string[][]): Table {
