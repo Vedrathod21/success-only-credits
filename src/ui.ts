@@ -4,66 +4,159 @@ export function renderConsoleHtml(): string {
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Success-Only Credits — Cloud Dynasty Ω (SOABI)</title>
+  <title>Cloud Dynasty — Success-Only Credits | Beyond Boundaries. Beyond Time.</title>
+  <meta name="description" content="Built on Vision, United by Purpose, Defined by Infinity. Quality-gated Success-Only AI Credits billing infrastructure by Cloud Dynasty." />
+  <meta property="og:title" content="Cloud Dynasty — Success-Only Credits" />
+  <meta property="og:description" content="Beyond Boundaries, Beyond Time. Generate → Validate → Approve → Charge AI billing infrastructure." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,600&family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-subtle: #f1f5f9;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-      --accent: #d97706;
-      --accent-hover: #b45309;
-      --accent-tint: #fef3c7;
-      --green: #16a34a;
-      --red: #dc2626;
-      --amber: #d97706;
-      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      /* Core */
+      --cd-black: #030509;
+      --cd-midnight: #080F1D;
+      --cd-surface: #101827;
+
+      /* Typography */
+      --cd-ivory: #F4F3EF;
+      --cd-muted: #929CAB;
+      --cd-silver: #D9E0E8;
+
+      /* Accents */
+      --cd-platinum: #AAB7C8;
+      --cd-gold: #C8A96B;
+      --cd-blue: #315D91;
+      --cd-violet: #6550A0;
+
+      /* Borders */
+      --cd-border: #252F3D;
+
+      /* Fonts */
+      --cd-heading: "Cormorant Garamond", Georgia, serif;
+      --cd-display: "Instrument Serif", Georgia, serif;
+      --cd-body: "Manrope", -apple-system, BlinkMacSystemFont, sans-serif;
+      --cd-nav: "Space Grotesk", sans-serif;
+      --cd-label: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      /* Layout */
+      --cd-radius: 14px;
+      --cd-section-space: 120px;
+      --cd-container: 1440px;
+
+      /* Effects */
+      --cd-transition: 400ms cubic-bezier(0.16, 1, 0.3, 1);
+      --cd-shadow: 0 20px 60px #00000055;
+
+      /* Semantic Data States (WCAG AA on Midnight Surfaces) */
+      --cd-pass: #4ade80;
+      --cd-warn: #C8A96B;
+      --cd-fail: #f87171;
     }
 
     * { box-sizing: border-box; }
+
     html, body {
       margin: 0;
       padding: 0;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 14px;
-      line-height: 1.5;
+      background-color: var(--cd-black);
+      color: var(--cd-ivory);
+      font-family: var(--cd-body);
+      font-size: 14.5px;
+      line-height: 1.6;
+      letter-spacing: 0.008em;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* Subtle Celestial Atmospheric Backdrop */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 68% 46% at 82% 8%, rgba(49, 93, 145, 0.14), transparent 68%),
+        radial-gradient(ellipse 52% 40% at 14% 88%, rgba(101, 80, 160, 0.09), transparent 68%),
+        radial-gradient(ellipse 40% 30% at 50% 0%, rgba(200, 169, 107, 0.05), transparent 64%);
+      animation: cdCosmicDrift 26s ease-in-out infinite alternate;
+    }
+
+    @keyframes cdCosmicDrift {
+      0% { opacity: 0.85; transform: translate3d(0, 0, 0); }
+      100% { opacity: 1; transform: translate3d(0, -10px, 0); }
+    }
+
+    @keyframes cdFadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes cdEmblemOrbit {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Refined Celestial Scroll Progress Indicator */
+    .celestial-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 2px;
+      background: linear-gradient(90deg, var(--cd-blue), var(--cd-platinum), var(--cd-gold));
+      z-index: 100;
+      pointer-events: none;
+      transition: width 120ms ease-out;
     }
 
     .app-shell {
+      position: relative;
+      z-index: 1;
       display: flex;
       min-height: 100vh;
     }
 
-    /* Sidebar */
+    /* Sidebar — Midnight Navy */
     .sidebar {
-      width: 256px;
+      width: 268px;
       flex-shrink: 0;
-      background: var(--surface);
-      border-right: 1px solid var(--border);
+      background: rgba(8, 15, 29, 0.92);
+      border-right: 1px solid var(--cd-border);
       display: flex;
       flex-direction: column;
-      padding: 20px 16px;
+      padding: 22px 16px;
     }
 
-    .brand-wordmark {
-      font-size: 16px;
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 4px 8px 18px;
+      border-bottom: 1px solid var(--cd-border);
+      margin-bottom: 18px;
+    }
+
+    .sidebar-brand-title {
+      font-family: var(--cd-heading);
+      font-size: 19px;
       font-weight: 700;
-      color: var(--text);
-      letter-spacing: -0.02em;
-      padding: 4px 10px 16px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 16px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--cd-ivory) 0%, var(--cd-silver) 60%, var(--cd-platinum) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
       white-space: nowrap;
+    }
+
+    .sidebar-brand-sub {
+      font-family: var(--cd-label);
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cd-gold);
+      margin-top: 1px;
     }
 
     .nav-list {
@@ -74,6 +167,7 @@ export function renderConsoleHtml(): string {
     }
 
     .nav-btn {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -81,42 +175,75 @@ export function renderConsoleHtml(): string {
       text-align: left;
       background: transparent;
       border: 1px solid transparent;
-      border-radius: 6px;
-      padding: 9px 10px;
-      font-family: var(--font-sans);
-      font-size: 13.5px;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--cd-nav);
+      font-size: 13px;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: var(--cd-muted);
       cursor: pointer;
       white-space: nowrap;
-      transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), color 140ms ease;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease;
     }
 
     .nav-btn:hover {
-      background: var(--surface-subtle);
-      color: var(--text);
+      background: rgba(16, 24, 39, 0.85);
+      color: var(--cd-ivory);
     }
 
     .nav-btn.active {
-      background: var(--surface-subtle);
-      color: var(--text);
-      font-weight: 600;
-      border-color: var(--border);
+      background: var(--cd-surface);
+      color: var(--cd-ivory);
+      border-color: var(--cd-border);
+    }
+
+    .nav-btn.active::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cd-gold), transparent);
+    }
+
+    .nav-idx {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      color: var(--cd-platinum);
+      margin-right: 8px;
+      opacity: 0.78;
+    }
+
+    .nav-btn.active .nav-idx {
+      color: var(--cd-gold);
+      opacity: 1;
     }
 
     .nav-count {
-      font-family: var(--font-mono);
+      font-family: var(--cd-label);
       font-variant-numeric: tabular-nums;
-      font-size: 12px;
-      color: var(--text-muted);
+      font-size: 11.5px;
+      color: var(--cd-platinum);
     }
 
     .sidebar-foot {
       padding-top: 16px;
-      border-top: 1px solid var(--border);
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.5;
+      margin-top: 16px;
+      border-top: 1px solid var(--cd-border);
+      font-size: 11.5px;
+      color: var(--cd-muted);
+      line-height: 1.55;
+    }
+
+    .sidebar-foot strong {
+      display: block;
+      font-family: var(--cd-heading);
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--cd-silver);
+      margin-bottom: 3px;
     }
 
     /* Main Column */
@@ -127,32 +254,82 @@ export function renderConsoleHtml(): string {
       flex-direction: column;
     }
 
-    /* Top Header (3-zone contract) */
+    /* Top Header — Transparent Midnight Glass (3-Zone Contract) */
     .top-bar {
-      height: 58px;
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-      padding: 0 24px;
+      height: 64px;
+      background: rgba(8, 15, 29, 0.78);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--cd-border);
+      padding: 0 28px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 24px;
+      gap: 32px;
       position: sticky;
       top: 0;
-      z-index: 20;
+      z-index: 30;
     }
 
-    .breadcrumb {
-      font-size: 13.5px;
-      color: var(--text-muted);
+    .top-brand-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--cd-ivory);
+      font-family: var(--cd-heading);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
       white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex-shrink: 0;
     }
 
-    .breadcrumb strong {
-      color: var(--text);
-      font-weight: 600;
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      min-width: 0;
+    }
+
+    .top-nav-link {
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 6px 0;
+      font-family: var(--cd-nav);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: var(--cd-silver);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 180ms ease;
+    }
+
+    .top-nav-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1px;
+      background: linear-gradient(90deg, var(--cd-platinum), var(--cd-gold));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .top-nav-link:hover,
+    .top-nav-link.active {
+      color: var(--cd-ivory);
+    }
+
+    .top-nav-link:hover::after,
+    .top-nav-link.active::after {
+      transform: scaleX(1);
     }
 
     .header-actions {
@@ -164,32 +341,54 @@ export function renderConsoleHtml(): string {
 
     .user-select {
       height: 36px;
-      padding: 0 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      max-width: 240px;
+      padding: 0 12px;
+      border: 1px solid var(--cd-border);
+      border-radius: 10px;
+      background: var(--cd-surface);
+      color: var(--cd-ivory);
+      font-family: var(--cd-body);
+      font-size: 12.5px;
+      max-width: 220px;
     }
 
-    /* Buttons */
+    /* Buttons — Metallic Gradient Outline & Dynasty Gold */
     .btn {
+      position: relative;
+      overflow: hidden;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      height: 36px;
-      padding: 0 14px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
+      height: 38px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1px solid var(--cd-border);
+      font-family: var(--cd-nav);
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
       cursor: pointer;
       white-space: nowrap;
       flex-shrink: 0;
-      transition: background-color 140ms cubic-bezier(0.16, 1, 0.3, 1), border-color 140ms ease;
+      text-decoration: none;
+      transition: transform 180ms ease, border-color 180ms ease, background-color 180ms ease, color 180ms ease;
+    }
+
+    .btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 20%, rgba(217, 224, 232, 0.12) 50%, transparent 80%);
+      transform: translateX(-100%);
+      transition: transform 550ms ease;
+      pointer-events: none;
+    }
+
+    .btn:hover:not(:disabled)::before {
+      transform: translateX(100%);
+    }
+
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
 
     .btn:disabled {
@@ -197,118 +396,212 @@ export function renderConsoleHtml(): string {
       cursor: not-allowed;
     }
 
+    .btn:focus-visible,
+    .nav-btn:focus-visible,
+    .top-nav-link:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--cd-gold);
+      outline-offset: 2px;
+    }
+
     .btn-primary {
-      background: var(--text);
-      color: #ffffff;
+      background: linear-gradient(135deg, rgba(16, 24, 39, 0.95), rgba(8, 15, 29, 0.95));
+      color: var(--cd-ivory);
+      border-color: var(--cd-platinum);
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #1e293b;
+      border-color: var(--cd-ivory);
+      background: linear-gradient(135deg, #172338, #0d172b);
     }
 
     .btn-accent {
-      background: var(--accent);
-      color: #ffffff;
+      background: linear-gradient(135deg, #C8A96B 0%, #9E7E43 100%);
+      color: var(--cd-black);
+      border-color: var(--cd-gold);
+      font-weight: 600;
     }
 
     .btn-accent:hover:not(:disabled) {
-      background: var(--accent-hover);
+      background: linear-gradient(135deg, #d7b97d 0%, #b3904f 100%);
     }
 
     .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: var(--border);
+      background: rgba(16, 24, 39, 0.72);
+      color: var(--cd-silver);
+      border-color: var(--cd-border);
     }
 
     .btn-secondary:hover:not(:disabled) {
-      background: var(--surface-subtle);
+      border-color: var(--cd-platinum);
+      color: var(--cd-ivory);
     }
 
     .btn-danger {
-      background: var(--surface);
-      color: var(--red);
-      border-color: #fecaca;
+      background: rgba(16, 24, 39, 0.72);
+      color: var(--cd-fail);
+      border-color: rgba(248, 113, 113, 0.35);
     }
 
     .btn-danger:hover:not(:disabled) {
-      background: #fef2f2;
+      background: rgba(248, 113, 113, 0.12);
+      border-color: var(--cd-fail);
     }
 
     .btn-sm {
-      height: 30px;
-      padding: 0 10px;
+      height: 31px;
+      padding: 0 12px;
       font-size: 12px;
+      border-radius: 8px;
     }
 
     /* Content Viewport */
     .content {
-      padding: 24px;
-      max-width: 1220px;
+      padding: 28px;
+      max-width: var(--cd-container);
       width: 100%;
+      margin: 0 auto;
     }
 
+    /* Sovereign Entrance Banner */
+    .entrance-banner {
+      background: linear-gradient(135deg, rgba(16, 24, 39, 0.92) 0%, rgba(8, 15, 29, 0.88) 70%, rgba(49, 93, 145, 0.16) 100%);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 24px;
+      box-shadow: var(--cd-shadow);
+      animation: cdFadeIn var(--cd-transition);
+    }
+
+    .entrance-kicker {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--cd-gold);
+      margin-bottom: 8px;
+    }
+
+    .entrance-headline {
+      margin: 0;
+      font-family: var(--cd-heading);
+      font-size: clamp(1.75rem, 2.8vw, 2.55rem);
+      font-weight: 600;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+      color: var(--cd-ivory);
+      text-wrap: balance;
+    }
+
+    .entrance-italic {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-weight: 400;
+      color: var(--cd-silver);
+      margin: 6px 0 10px;
+      font-size: 18px;
+    }
+
+    .entrance-meta {
+      font-size: 12.5px;
+      color: var(--cd-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    /* Section Headings */
     .section-head {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: flex-end;
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
+    }
+
+    .section-numeral {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cd-gold);
+      margin-bottom: 4px;
     }
 
     .section-title {
       margin: 0;
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: -0.02em;
+      font-family: var(--cd-heading);
+      font-size: 30px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--cd-ivory);
+      line-height: 1.15;
       text-wrap: balance;
     }
 
     .section-desc {
-      margin: 4px 0 0;
+      margin: 6px 0 0;
       font-size: 13.5px;
-      color: var(--text-secondary);
+      color: var(--cd-muted);
+      max-width: 72ch;
     }
 
-    /* KPI Strip (single-elevation flat bordered strip) */
+    /* KPI Strip — Midnight Glass Surfaces */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 16px;
-      margin-bottom: 20px;
+      margin-bottom: 24px;
     }
 
     .kpi-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 16px;
+      background: rgba(16, 24, 39, 0.78);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      padding: 18px 20px;
+      transition: transform 200ms ease, border-color 200ms ease;
+    }
+
+    .kpi-box:hover {
+      transform: translateY(-2px);
+      border-color: rgba(170, 183, 200, 0.42);
     }
 
     .kpi-label {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      font-family: var(--cd-label);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--cd-muted);
+      margin-bottom: 8px;
     }
 
     .kpi-value {
-      font-family: var(--font-mono);
+      font-family: var(--cd-label);
       font-variant-numeric: tabular-nums;
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--cd-ivory);
       letter-spacing: -0.02em;
     }
 
     .kpi-meta {
-      margin-top: 6px;
+      margin-top: 8px;
       font-size: 12px;
-      color: var(--text-muted);
+      color: var(--cd-silver);
+      opacity: 0.82;
     }
 
-    /* Grid & Panels */
+    /* Grid & Midnight Glass Panels */
     .two-col {
       display: grid;
       grid-template-columns: 5fr 7fr;
@@ -317,27 +610,29 @@ export function renderConsoleHtml(): string {
     }
 
     .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 20px;
+      background: rgba(16, 24, 39, 0.78);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      padding: 22px;
     }
 
     .panel-title {
-      margin: 0 0 14px;
-      font-size: 15px;
+      margin: 0 0 16px;
+      font-family: var(--cd-heading);
+      font-size: 22px;
       font-weight: 600;
-      color: var(--text);
+      color: var(--cd-ivory);
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
     }
 
     .divider {
       height: 1px;
-      background: var(--border);
-      margin: 16px 0;
+      background: var(--cd-border);
+      margin: 18px 0;
     }
 
     /* Forms */
@@ -353,10 +648,12 @@ export function renderConsoleHtml(): string {
 
     label {
       display: block;
-      font-size: 12.5px;
-      font-weight: 500;
-      color: var(--text-secondary);
-      margin-bottom: 5px;
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cd-platinum);
+      margin-bottom: 6px;
     }
 
     input[type="text"],
@@ -365,73 +662,77 @@ export function renderConsoleHtml(): string {
     select,
     textarea {
       width: 100%;
-      min-height: 38px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--surface);
-      color: var(--text);
-      font-family: var(--font-sans);
+      min-height: 40px;
+      padding: 8px 12px;
+      border: 1px solid var(--cd-border);
+      border-radius: 10px;
+      background: var(--cd-midnight);
+      color: var(--cd-ivory);
+      font-family: var(--cd-body);
       font-size: 13.5px;
+      transition: border-color 180ms ease;
     }
 
     input:focus, select:focus, textarea:focus {
-      outline: 2px solid rgba(217, 119, 6, 0.25);
-      border-color: var(--accent);
+      border-color: var(--cd-gold);
+      outline: none;
     }
 
     .checkbox-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      color: var(--text);
+      gap: 10px;
+      font-family: var(--cd-body);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 13.5px;
+      color: var(--cd-silver);
       cursor: pointer;
     }
 
     .checkbox-row input {
       width: 16px;
       height: 16px;
-      accent-color: var(--accent);
+      accent-color: var(--cd-gold);
     }
 
     /* Segmented Controls */
     .seg-bar {
       display: inline-flex;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 3px;
-      gap: 2px;
+      background: var(--cd-midnight);
+      border: 1px solid var(--cd-border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
       flex-wrap: wrap;
     }
 
     .seg-btn {
       background: transparent;
       border: none;
-      border-radius: 4px;
+      border-radius: 7px;
       padding: 6px 12px;
-      font-family: var(--font-sans);
-      font-size: 12.5px;
+      font-family: var(--cd-nav);
+      font-size: 12px;
       font-weight: 500;
-      color: var(--text-secondary);
+      color: var(--cd-muted);
       cursor: pointer;
       white-space: nowrap;
+      transition: background-color 160ms ease, color 160ms ease;
     }
 
     .seg-btn.active {
-      background: var(--surface);
-      color: var(--text);
-      font-weight: 600;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+      background: var(--cd-surface);
+      color: var(--cd-ivory);
+      border: 1px solid var(--cd-border);
     }
 
     /* Tables */
     .table-wrap {
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      background: var(--surface);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      background: rgba(16, 24, 39, 0.72);
     }
 
     table {
@@ -441,17 +742,20 @@ export function renderConsoleHtml(): string {
     }
 
     th, td {
-      padding: 10px 12px;
+      padding: 11px 14px;
       text-align: left;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--cd-border);
       vertical-align: middle;
     }
 
     th {
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--text-muted);
-      background: var(--surface-subtle);
+      font-family: var(--cd-label);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cd-platinum);
+      background: var(--cd-midnight);
       white-space: nowrap;
     }
 
@@ -460,42 +764,44 @@ export function renderConsoleHtml(): string {
     }
 
     tbody tr:hover {
-      background: #f8fafc;
+      background: rgba(49, 93, 145, 0.1);
     }
 
     .num {
-      font-family: var(--font-mono);
+      font-family: var(--cd-label);
       font-variant-numeric: tabular-nums;
       text-align: right;
       white-space: nowrap;
     }
 
     .mono {
-      font-family: var(--font-mono);
+      font-family: var(--cd-label);
       font-variant-numeric: tabular-nums;
     }
 
     /* Unboxed semantic status text (Zero-Pill Rule) */
     .status-text {
+      font-family: var(--cd-label);
       font-weight: 600;
-      font-size: 12.5px;
+      font-size: 12px;
       white-space: nowrap;
     }
-    .status-pass { color: var(--green); }
-    .status-fail { color: var(--red); }
-    .status-warn { color: var(--amber); }
-    .status-muted { color: var(--text-muted); }
+    .status-pass { color: var(--cd-pass); }
+    .status-fail { color: var(--cd-fail); }
+    .status-warn { color: var(--cd-warn); }
+    .status-muted { color: var(--cd-muted); }
 
     /* Code / Report blocks */
     pre {
       margin: 0;
-      background: #0f172a;
-      color: #e2e8f0;
-      border-radius: 6px;
-      padding: 14px;
-      font-family: var(--font-mono);
+      background: var(--cd-black);
+      color: var(--cd-silver);
+      border: 1px solid var(--cd-border);
+      border-radius: 10px;
+      padding: 16px;
+      font-family: var(--cd-label);
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
       overflow-x: auto;
       max-height: 360px;
     }
@@ -504,7 +810,7 @@ export function renderConsoleHtml(): string {
     .flow-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
       margin-bottom: 16px;
     }
 
@@ -512,9 +818,10 @@ export function renderConsoleHtml(): string {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 8px 0;
-      border-bottom: 1px solid var(--border);
+      padding: 9px 0;
+      border-bottom: 1px solid var(--cd-border);
       font-size: 13px;
+      color: var(--cd-silver);
     }
 
     .flow-row:last-child {
@@ -522,20 +829,20 @@ export function renderConsoleHtml(): string {
     }
 
     .error-banner {
-      margin-top: 10px;
-      padding: 10px 12px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 6px;
-      color: var(--red);
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      border-radius: 10px;
+      color: var(--cd-fail);
       font-size: 12.5px;
     }
 
     .info-strip {
-      padding: 12px 16px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
+      padding: 14px 18px;
+      background: rgba(16, 24, 39, 0.85);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -543,37 +850,249 @@ export function renderConsoleHtml(): string {
       gap: 12px;
       margin-bottom: 18px;
       font-size: 13px;
+      color: var(--cd-silver);
+    }
+
+    /* Seven Pillars & Brand Architecture Grid */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+
+    .pillar-card {
+      background: rgba(16, 24, 39, 0.78);
+      border: 1px solid var(--cd-border);
+      border-radius: var(--cd-radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 220ms ease, border-color 220ms ease;
+    }
+
+    .pillar-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--cd-gold);
+    }
+
+    .pillar-num {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cd-gold);
+    }
+
+    .pillar-title {
+      margin: 4px 0 0;
+      font-family: var(--cd-heading);
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--cd-ivory);
+    }
+
+    .pillar-sub {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-size: 17px;
+      color: var(--cd-silver);
+    }
+
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .swatch-box {
+      border: 1px solid var(--cd-border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--cd-surface);
+    }
+
+    .swatch-color {
+      height: 54px;
+      border-bottom: 1px solid var(--cd-border);
+    }
+
+    .swatch-info {
+      padding: 10px 12px;
+      font-size: 12.5px;
+    }
+
+    /* THE LIGHT REALM — Signature Contrast Section */
+    .light-realm {
+      margin-top: 48px;
+      background: linear-gradient(155deg, #F4F3EF 0%, #D9E0E8 100%);
+      color: #030509;
+      border-radius: var(--cd-radius);
+      border: 1px solid rgba(170, 183, 200, 0.7);
+      padding: 44px 36px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .light-realm-kicker {
+      font-family: var(--cd-label);
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #315D91;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .light-realm-headline {
+      margin: 0;
+      font-family: var(--cd-heading);
+      font-size: clamp(1.9rem, 3vw, 2.75rem);
+      font-weight: 700;
+      color: #030509;
+      line-height: 1.1;
+      text-wrap: balance;
+    }
+
+    .light-realm-sub {
+      font-family: var(--cd-display);
+      font-style: italic;
+      font-size: 20px;
+      color: #080F1D;
+      margin: 10px 0 8px;
+    }
+
+    .light-realm-copy {
+      margin: 0;
+      color: #252F3D;
+      font-size: 14.5px;
+      max-width: 58ch;
+    }
+
+    .btn-light-realm {
+      background: #080F1D;
+      color: #F4F3EF;
+      border: 1px solid #030509;
+      height: 44px;
+      padding: 0 22px;
+      border-radius: 10px;
+      font-family: var(--cd-nav);
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms ease, transform 180ms ease;
+    }
+
+    .btn-light-realm:hover {
+      background: #315D91;
+      transform: translateY(-1px);
+    }
+
+    /* Monumental Dynasty Footer */
+    .dynasty-footer {
+      margin-top: 36px;
+      padding: 40px 28px 32px;
+      border-top: 1px solid var(--cd-border);
+      background: rgba(8, 15, 29, 0.72);
+    }
+
+    .footer-inner {
+      max-width: var(--cd-container);
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .footer-monument {
+      font-family: var(--cd-heading);
+      font-size: clamp(2.1rem, 4.4vw, 3.8rem);
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, var(--cd-ivory) 0%, var(--cd-silver) 55%, var(--cd-gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.05;
+    }
+
+    .footer-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      border-top: 1px solid var(--cd-border);
+      padding-top: 18px;
+      font-size: 12.5px;
+      color: var(--cd-muted);
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: var(--cd-nav);
+      font-size: 12.5px;
+      color: var(--cd-silver);
+      cursor: pointer;
+    }
+
+    .footer-link:hover {
+      color: var(--cd-gold);
     }
 
     /* Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(3, 5, 9, 0.76);
+      backdrop-filter: blur(8px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 50;
+      z-index: 60;
     }
     .modal-backdrop.open {
       display: flex;
     }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 22px;
+      background: var(--cd-surface);
+      border: 1px solid var(--cd-platinum);
+      border-radius: var(--cd-radius);
+      padding: 24px;
       width: 100%;
       max-width: 440px;
+      box-shadow: var(--cd-shadow);
     }
 
     .view { display: none; }
-    .view.active { display: block; }
+    .view.active {
+      display: block;
+      animation: cdFadeIn 280ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1120px) {
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .two-col { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .top-nav { display: none; }
     }
 
     @media (max-width: 768px) {
@@ -581,7 +1100,7 @@ export function renderConsoleHtml(): string {
       .sidebar {
         width: 100%;
         border-right: none;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--cd-border);
         padding: 12px 16px;
       }
       .nav-list {
@@ -589,68 +1108,128 @@ export function renderConsoleHtml(): string {
         overflow-x: auto;
       }
       .sidebar-foot { display: none; }
-      .top-bar { padding: 0 16px; }
+      .top-bar { padding: 0 16px; gap: 12px; }
       .content { padding: 16px; }
       .field-row { grid-template-columns: 1fr; }
+      .light-realm { padding: 28px 20px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      body::before,
+      .entrance-banner,
+      .view.active,
+      .emblem-orbit {
+        animation: none !important;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+      }
     }
 
     @media print {
-      .sidebar, .top-bar, .no-print { display: none !important; }
+      .sidebar, .top-bar, .no-print, .celestial-progress, .light-realm, .dynasty-footer { display: none !important; }
       .content { max-width: 100%; padding: 0; }
-      body { background: #ffffff; }
-      .panel, .table-wrap, .kpi-box { break-inside: avoid; }
+      body { background: #ffffff; color: #030509; }
+      .panel, .table-wrap, .kpi-box { break-inside: avoid; background: #ffffff; color: #030509; border-color: #cbd5e1; }
     }
   </style>
 </head>
 <body>
+  <div class="celestial-progress" id="celestialProgress"></div>
+
   <div class="app-shell">
-    <!-- Left Sidebar -->
+    <!-- Left Sidebar — Midnight Navy -->
     <aside class="sidebar">
-      <div class="brand-wordmark">Success-Only Credits</div>
-      <nav class="nav-list" aria-label="Workspace Navigation">
-        <button class="nav-btn active" onclick="switchView('workbench', this)">
-          <span>Generation Workbench</span>
+      <div class="sidebar-brand">
+        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <circle cx="20" cy="20" r="18" stroke="#AAB7C8" stroke-width="1" stroke-opacity="0.45" />
+          <path d="M20 5L29 14L20 23L11 14L20 5Z" stroke="#C8A96B" stroke-width="1.35" />
+          <path d="M9 26C12 22.5 16 21 20 21C24 21 28 22.5 31 26" stroke="#D9E0E8" stroke-width="1.35" stroke-linecap="round" />
+          <path d="M13 30.5C15.5 28.5 17.7 27.8 20 27.8C22.3 27.8 24.5 28.5 27 30.5" stroke="#315D91" stroke-width="1.35" stroke-linecap="round" />
+          <circle cx="20" cy="14" r="2" fill="#C8A96B" />
+        </svg>
+        <div>
+          <div class="sidebar-brand-title">Cloud Dynasty</div>
+          <div class="sidebar-brand-sub">Success-Only Credits</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Cloud Dynasty Workspace Navigation">
+        <button class="nav-btn active" data-view="workbench" onclick="switchView('workbench', this)">
+          <span><span class="nav-idx">01</span>Generation Workbench</span>
         </button>
-        <button class="nav-btn" onclick="switchView('jobs', this)">
-          <span>Jobs &amp; Review</span>
+        <button class="nav-btn" data-view="jobs" onclick="switchView('jobs', this)">
+          <span><span class="nav-idx">02</span>Jobs &amp; Review</span>
           <span class="nav-count" id="navJobCount">0</span>
         </button>
-        <button class="nav-btn" onclick="switchView('ledger', this)">
-          <span>Dual Ledger &amp; Holds</span>
+        <button class="nav-btn" data-view="ledger" onclick="switchView('ledger', this)">
+          <span><span class="nav-idx">03</span>Dual Ledger &amp; Holds</span>
           <span class="nav-count" id="navLedgerCount">0</span>
         </button>
-        <button class="nav-btn" onclick="switchView('policies', this)">
-          <span>Quality Policies</span>
+        <button class="nav-btn" data-view="policies" onclick="switchView('policies', this)">
+          <span><span class="nav-idx">04</span>Quality Policies</span>
         </button>
-        <button class="nav-btn" onclick="switchView('economics', this)">
-          <span>Goodput &amp; Experiments</span>
+        <button class="nav-btn" data-view="economics" onclick="switchView('economics', this)">
+          <span><span class="nav-idx">05</span>Goodput &amp; Experiments</span>
         </button>
-        <button class="nav-btn" onclick="switchView('developer', this)">
-          <span>Developer Portal</span>
+        <button class="nav-btn" data-view="developer" onclick="switchView('developer', this)">
+          <span><span class="nav-idx">06</span>Developer Portal</span>
         </button>
-        <button class="nav-btn" onclick="switchView('architecture', this)">
-          <span>Architecture &amp; Audit</span>
+        <button class="nav-btn" data-view="architecture" onclick="switchView('architecture', this)">
+          <span><span class="nav-idx">07</span>Architecture &amp; Audit</span>
+        </button>
+        <button class="nav-btn" data-view="dynasty" onclick="switchView('dynasty', this)">
+          <span><span class="nav-idx">Ω</span>Dynasty Identity</span>
         </button>
       </nav>
+
       <div class="sidebar-foot">
-        Cloud Dynasty Ω<br />
-        Generate → Validate → Approve → Charge
+        <strong>Beyond Boundaries. Beyond Time.</strong>
+        Built on Vision, United by Purpose, Defined by Infinity.
       </div>
     </aside>
 
     <!-- Main Workspace -->
     <div class="main-col">
+      <!-- Top Bar (Transparent Midnight Glass — Strict 3-Zone Contract) -->
       <header class="top-bar">
-        <div class="breadcrumb">
-          SOABI Workspace &nbsp;/&nbsp; <strong id="breadcrumbTitle">Generation Workbench</strong>
-        </div>
+        <a href="#top" class="top-brand-link" onclick="event.preventDefault(); switchView('workbench');">
+          <span>CLOUD DYNASTY</span>
+        </a>
+
+        <nav class="top-nav" aria-label="Editorial Navigation">
+          <button class="top-nav-link active" data-top-view="workbench" onclick="switchView('workbench')">Workbench</button>
+          <button class="top-nav-link" data-top-view="dynasty" onclick="switchView('dynasty')">Brand Pillars</button>
+          <button class="top-nav-link" data-top-view="economics" onclick="switchView('economics')">Goodput Lab</button>
+          <button class="top-nav-link" data-top-view="architecture" onclick="switchView('architecture')">Audit &amp; Exports</button>
+        </nav>
+
         <div class="header-actions">
           <select id="userSwitcher" class="user-select" onchange="onUserChange()" aria-label="Select Active User"></select>
           <button class="btn btn-primary" onclick="openUserModal()">New User</button>
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="top">
+        <!-- Sovereign Entrance Strip -->
+        <div class="entrance-banner">
+          <div>
+            <div class="entrance-kicker">Cloud Dynasty · Eternal Luxury × Digital Sovereignty</div>
+            <h1 class="entrance-headline">Beyond Boundaries, Beyond Time.</h1>
+            <div class="entrance-italic">We were made to redefine infinity — compute settles only when quality passes.</div>
+            <div class="entrance-meta">
+              <span>Success-Only Credits</span>
+              <span aria-hidden="true">·</span>
+              <span>Generate → Validate → Approve → Charge</span>
+              <span aria-hidden="true">·</span>
+              <span>Infinite Possibilities, One Eternal Dynasty</span>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;">
+            <button class="btn btn-secondary" onclick="switchView('dynasty')">Seven Pillars Architecture ↗</button>
+          </div>
+        </div>
+
         <!-- Global Wallet & Goodput KPI Strip -->
         <div class="kpi-grid">
           <div class="kpi-box">
@@ -679,18 +1258,19 @@ export function renderConsoleHtml(): string {
         <section id="view-workbench" class="view active">
           <div class="section-head">
             <div>
-              <h1 class="section-title">Quality-Gated Generation Workbench</h1>
+              <div class="section-numeral">04 · The Creation</div>
+              <h2 class="section-title">Quality-Gated Generation Workbench</h2>
               <p class="section-desc">Reserve credits before inference, run deterministic schema and quality checks, and commit user charges only on validated approval.</p>
             </div>
           </div>
 
           <div class="two-col">
             <div class="panel">
-              <h2 class="panel-title">Submit Generation Request</h2>
+              <h3 class="panel-title">Submit Generation Request</h3>
 
               <div class="field">
                 <label for="wbPrompt">Generation Prompt</label>
-                <input id="wbPrompt" type="text" value="Generate a structured product report for SOABI Enterprise" />
+                <input id="wbPrompt" type="text" value="Generate a structured sovereign enterprise briefing for Cloud Dynasty" />
               </div>
 
               <div class="field-row">
@@ -737,7 +1317,7 @@ export function renderConsoleHtml(): string {
                 <input id="wbIdem" type="text" class="mono" placeholder="Auto-generated if empty" />
               </div>
 
-              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px;">
                 <button class="btn btn-accent" id="wbRunBtn" onclick="executeGeneration()">Run Quality-Gated Generation</button>
                 <button class="btn btn-secondary" onclick="testDuplicateIdempotency()">Test Duplicate Request</button>
               </div>
@@ -745,10 +1325,10 @@ export function renderConsoleHtml(): string {
             </div>
 
             <div class="panel">
-              <h2 class="panel-title">
+              <h3 class="panel-title">
                 <span>Settlement &amp; Quality Inspection</span>
                 <span id="wbResultStatus" class="status-text status-muted">Awaiting execution</span>
-              </h2>
+              </h3>
 
               <div id="wbFlowSummary" class="flow-list">
                 <div class="flow-row">
@@ -780,7 +1360,8 @@ export function renderConsoleHtml(): string {
         <section id="view-jobs" class="view">
           <div class="section-head">
             <div>
-              <h1 class="section-title">Generation Jobs &amp; Operator Review</h1>
+              <div class="section-numeral">02 · Sovereign Governance</div>
+              <h2 class="section-title">Generation Jobs &amp; Operator Review</h2>
               <p class="section-desc">Audit every generation state, approve or reject manual review holds, reconcile timed-out provider calls, or retry failed runs without duplicate charges.</p>
             </div>
             <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
@@ -819,7 +1400,8 @@ export function renderConsoleHtml(): string {
         <section id="view-ledger" class="view">
           <div class="section-head">
             <div>
-              <h1 class="section-title">Dual-Ledger Accounting &amp; Reservations</h1>
+              <div class="section-numeral">03 · Dual-Ledger Treasury</div>
+              <h2 class="section-title">Dual-Ledger Accounting &amp; Reservations</h2>
               <p class="section-desc">Immutable user credit movements separated from actual provider compute expenses, plus active reservation holds and expiry TTLs.</p>
             </div>
             <div class="seg-bar">
@@ -877,14 +1459,15 @@ export function renderConsoleHtml(): string {
         <section id="view-policies" class="view">
           <div class="section-head">
             <div>
-              <h1 class="section-title">Quality Gate &amp; Abuse Protection Policies</h1>
+              <div class="section-numeral">04 · Quality Constitution</div>
+              <h2 class="section-title">Quality Gate &amp; Abuse Protection Policies</h2>
               <p class="section-desc">Configure acceptance thresholds, schema strictness, human-in-the-loop approval gates, and retry / failure limits per task category.</p>
             </div>
           </div>
 
           <div class="two-col">
             <div class="panel">
-              <h2 class="panel-title">Edit Task Quality Policy</h2>
+              <h3 class="panel-title">Edit Task Quality Policy</h3>
               <div class="field">
                 <label for="polTaskType">Task Type</label>
                 <select id="polTaskType" onchange="loadPolicyIntoForm()">
@@ -925,14 +1508,14 @@ export function renderConsoleHtml(): string {
                 </label>
               </div>
               <div style="display:flex;gap:10px;flex-wrap:wrap;">
-                <button class="btn btn-primary" onclick="savePolicy()">Save Policy</button>
+                <button class="btn btn-accent" onclick="savePolicy()">Save Policy</button>
                 <button class="btn btn-secondary" onclick="resetAbuseGuard()">Reset Active User Abuse Guard</button>
               </div>
-              <div id="polSavedMsg" style="margin-top:10px;font-size:12.5px;color:var(--green);display:none;">Policy updated and logged to audit trail.</div>
+              <div id="polSavedMsg" style="margin-top:10px;font-size:12.5px;color:var(--cd-pass);display:none;">Policy updated and logged to audit trail.</div>
             </div>
 
             <div class="panel">
-              <h2 class="panel-title">Configured Policies</h2>
+              <h3 class="panel-title">Configured Policies</h3>
               <div id="policiesList"></div>
             </div>
           </div>
@@ -942,7 +1525,8 @@ export function renderConsoleHtml(): string {
         <section id="view-economics" class="view">
           <div class="section-head">
             <div>
-              <h1 class="section-title">Goodput Unit Economics &amp; Baseline Experiments</h1>
+              <div class="section-numeral">05 · Celestial Intelligence</div>
+              <h2 class="section-title">Goodput Unit Economics &amp; Baseline Experiments</h2>
               <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, evaluate the 10-category labeled ground-truth dataset, and model platform margin.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -976,25 +1560,25 @@ export function renderConsoleHtml(): string {
 
           <!-- Section 17 Unit Economics & Expected Cost Simulator -->
           <div class="panel" style="margin-bottom:20px;">
-            <h2 class="panel-title">
-              <span>SOABI Expected Cost &amp; Contribution Margin Model (Blueprint §17)</span>
+            <h3 class="panel-title">
+              <span>SOABI Expected Cost &amp; Contribution Margin Model (§17)</span>
               <span id="econSimStatus" class="status-text status-pass">Viable Margin</span>
-            </h2>
+            </h3>
             <div class="two-col" style="grid-template-columns:7fr 5fr;gap:20px;">
               <div>
                 <div class="field-row">
                   <div class="field">
-                    <label for="simUserCharge">User Charge per Approved Job (₹ / cr)</label>
+                    <label for="simUserCharge">User Charge per Approved Job (credits)</label>
                     <input id="simUserCharge" type="number" step="0.1" value="3.00" oninput="recomputeEconomics()" />
                   </div>
                   <div class="field">
-                    <label for="simProviderCost">AI Provider Cost per Attempt (₹ / cr)</label>
+                    <label for="simProviderCost">AI Provider Cost per Attempt (credits)</label>
                     <input id="simProviderCost" type="number" step="0.1" value="2.00" oninput="recomputeEconomics()" />
                   </div>
                 </div>
                 <div class="field-row">
                   <div class="field">
-                    <label for="simEvalCost">Quality Eval + Infra Overhead (₹ / cr)</label>
+                    <label for="simEvalCost">Quality Eval + Infra Overhead (credits)</label>
                     <input id="simEvalCost" type="number" step="0.05" value="0.30" oninput="recomputeEconomics()" />
                   </div>
                   <div class="field">
@@ -1025,10 +1609,10 @@ export function renderConsoleHtml(): string {
           </div>
 
           <div id="datasetResultPanel" class="panel" style="margin-bottom:20px;display:none;">
-            <h2 class="panel-title">
+            <h3 class="panel-title">
               <span>10-Category Ground-Truth Quality Calibration (§15)</span>
               <span id="datasetSummaryText" class="status-text status-pass"></span>
-            </h2>
+            </h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1050,10 +1634,10 @@ export function renderConsoleHtml(): string {
           </div>
 
           <div id="experimentResultPanel" class="panel" style="margin-bottom:20px;display:none;">
-            <h2 class="panel-title">
+            <h3 class="panel-title">
               <span>E1–E12 Benchmark &amp; Baseline A / B / SOABI Comparison</span>
               <span id="expSummaryText" class="status-text status-pass"></span>
-            </h2>
+            </h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1090,18 +1674,19 @@ export function renderConsoleHtml(): string {
           </div>
         </section>
 
-        <!-- VIEW 6: DEVELOPER PORTAL (API KEYS, SIGNED WEBHOOKS & SNIPPETS) -->
+        <!-- VIEW 6: DEVELOPER PORTAL -->
         <section id="view-developer" class="view">
           <div class="section-head">
             <div>
-              <h1 class="section-title">Developer Portal &amp; Webhook Gateway</h1>
-              <p class="section-desc">Manage hashed developer API keys, inspect HMAC-SHA256 signed webhook deliveries, and integrate SOABI into external AI applications.</p>
+              <div class="section-numeral">06 · The Connection</div>
+              <h2 class="section-title">Developer Portal &amp; Webhook Gateway</h2>
+              <p class="section-desc">Manage hashed developer API keys, inspect HMAC-SHA256 signed webhook deliveries, and integrate Cloud Dynasty Success-Only Credits into external AI platforms.</p>
             </div>
           </div>
 
           <div class="two-col" style="margin-bottom:20px;">
             <div class="panel">
-              <h2 class="panel-title">API Keys</h2>
+              <h3 class="panel-title">API Keys</h3>
               <div style="display:flex;gap:8px;margin-bottom:14px;">
                 <input id="newKeyName" type="text" placeholder="Production Service Key" />
                 <button class="btn btn-primary" onclick="createApiKey()">Generate Key</button>
@@ -1113,7 +1698,7 @@ export function renderConsoleHtml(): string {
             </div>
 
             <div class="panel">
-              <h2 class="panel-title">Register Signed Webhook Endpoint</h2>
+              <h3 class="panel-title">Register Signed Webhook Endpoint</h3>
               <div style="display:flex;gap:8px;margin-bottom:14px;">
                 <input id="newWebhookUrl" type="text" placeholder="https://api.yourapp.com/webhooks/soabi" />
                 <button class="btn btn-primary" onclick="createWebhook()">Add Webhook</button>
@@ -1124,7 +1709,7 @@ export function renderConsoleHtml(): string {
 
           <div class="two-col">
             <div class="panel">
-              <h2 class="panel-title">Recent Signed Webhook Deliveries</h2>
+              <h3 class="panel-title">Recent Signed Webhook Deliveries</h3>
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -1142,7 +1727,7 @@ export function renderConsoleHtml(): string {
             </div>
 
             <div class="panel">
-              <h2 class="panel-title">Quick REST API Integration</h2>
+              <h3 class="panel-title">Quick REST API Integration</h3>
               <pre id="devCurlSnippet">Loading integration snippet...</pre>
             </div>
           </div>
@@ -1152,132 +1737,133 @@ export function renderConsoleHtml(): string {
         <section id="view-architecture" class="view">
           <div class="section-head">
             <div>
-              <h1 class="section-title">SOABI Architecture, Independent Audit &amp; Traceability</h1>
-              <p class="section-desc">Live dual-ledger invariant verification, state-machine diagram, requirement traceability matrix, risk register, and verifiable JSON/Markdown report exports.</p>
+              <div class="section-numeral">07 · The Legacy</div>
+              <h2 class="section-title">SOABI Architecture, Independent Audit &amp; Traceability</h2>
+              <p class="section-desc">Live dual-ledger invariant verification, state-machine diagram, requirement traceability matrix, risk register, and verifiable DOCX, PDF, CSV, Markdown, and JSON report exports.</p>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
               <button class="btn btn-secondary" onclick="refreshArchitectureAudit()">Re-Run Live Audit</button>
-              <a class="btn btn-accent" href="/v1/export/report?format=docx" download="soabi-architecture-audit-report.docx" style="text-decoration:none;">Export DOCX</a>
-              <a class="btn btn-primary" href="/v1/export/report?format=pdf" download="soabi-architecture-audit-report.pdf" style="text-decoration:none;">Export PDF</a>
-              <a class="btn btn-secondary" href="/v1/export/report?format=csv" download="soabi-benchmark-dataset.csv" style="text-decoration:none;">Export CSV</a>
-              <a class="btn btn-secondary" href="/v1/export/report?format=markdown" download="soabi-architecture-audit-report.md" style="text-decoration:none;">Export Markdown</a>
-              <a class="btn btn-secondary" href="/v1/export/report?format=json&download=1" download="soabi-architecture-audit-report.json" style="text-decoration:none;">Export JSON</a>
+              <a class="btn btn-accent" href="/v1/export/report?format=docx" download="soabi-architecture-audit-report.docx">Export DOCX</a>
+              <a class="btn btn-primary" href="/v1/export/report?format=pdf" download="soabi-architecture-audit-report.pdf">Export PDF</a>
+              <a class="btn btn-secondary" href="/v1/export/report?format=csv" download="soabi-benchmark-dataset.csv">Export CSV</a>
+              <a class="btn btn-secondary" href="/v1/export/report?format=markdown" download="soabi-architecture-audit-report.md">Export Markdown</a>
+              <a class="btn btn-secondary" href="/v1/export/report?format=json&download=1" download="soabi-architecture-audit-report.json">Export JSON</a>
             </div>
           </div>
 
           <div class="panel" style="margin-bottom:20px;">
-            <h2 class="panel-title">
+            <h3 class="panel-title">
               <span>Figure 1 — Success-Only Quality Gate &amp; Dual-Ledger State Machine</span>
-              <span class="mono" style="font-size:12px;color:var(--text-muted);">Generate → Validate → Approve → Charge</span>
-            </h2>
+              <span class="mono" style="font-size:12px;color:var(--cd-gold);">Generate → Validate → Approve → Charge</span>
+            </h3>
             <div style="overflow-x:auto;">
               <svg viewBox="0 0 980 260" width="100%" style="min-width:740px;display:block;" role="img" aria-label="SOABI state machine and dual ledger architecture diagram">
                 <defs>
-                  <marker id="arrowSlate" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 z" fill="#475569" />
+                  <marker id="arrowPlat" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 z" fill="#AAB7C8" />
                   </marker>
                   <marker id="arrowGreen" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 z" fill="#16a34a" />
+                    <path d="M0,0 L8,4 L0,8 z" fill="#4ade80" />
                   </marker>
                   <marker id="arrowRed" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 z" fill="#dc2626" />
+                    <path d="M0,0 L8,4 L0,8 z" fill="#f87171" />
                   </marker>
-                  <marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
-                    <path d="M0,0 L8,4 L0,8 z" fill="#d97706" />
+                  <marker id="arrowGold" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 z" fill="#C8A96B" />
                   </marker>
                 </defs>
 
                 <!-- Step 1: Reserve -->
-                <rect x="16" y="34" width="170" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="101" y="61" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">1. Reserve Hold</text>
-                <text x="101" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">CREDITS_RESERVED</text>
+                <rect x="16" y="34" width="170" height="68" rx="10" fill="#080F1D" stroke="#252F3D" stroke-width="1.5" />
+                <text x="101" y="61" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" fill="#F4F3EF">1. Reserve Hold</text>
+                <text x="101" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#AAB7C8">CREDITS_RESERVED</text>
 
                 <!-- Step 2: Inference -->
-                <line x1="186" y1="68" x2="228" y2="68" stroke="#475569" stroke-width="1.5" marker-end="url(#arrowSlate)" />
-                <rect x="230" y="34" width="184" height="68" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="322" y="61" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">2. AI Provider Call</text>
-                <text x="322" y="81" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">HF ZeroCPU / OpenAI</text>
+                <line x1="186" y1="68" x2="228" y2="68" stroke="#AAB7C8" stroke-width="1.5" marker-end="url(#arrowPlat)" />
+                <rect x="230" y="34" width="184" height="68" rx="10" fill="#080F1D" stroke="#252F3D" stroke-width="1.5" />
+                <text x="322" y="61" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" fill="#F4F3EF">2. AI Provider Call</text>
+                <text x="322" y="81" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#AAB7C8">HF ZeroCPU / OpenAI</text>
 
                 <!-- Step 3: Quality Engine -->
-                <line x1="414" y1="68" x2="456" y2="68" stroke="#475569" stroke-width="1.5" marker-end="url(#arrowSlate)" />
-                <rect x="458" y="24" width="214" height="88" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
-                <text x="565" y="50" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="13" font-weight="700" fill="#0f172a">3. 4-Level Quality Gate</text>
-                <text x="565" y="69" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#92400e">Validity · Ajv Schema</text>
-                <text x="565" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" fill="#92400e">Completeness · Anti-Hallucination</text>
+                <line x1="414" y1="68" x2="456" y2="68" stroke="#AAB7C8" stroke-width="1.5" marker-end="url(#arrowPlat)" />
+                <rect x="458" y="24" width="214" height="88" rx="10" fill="#101827" stroke="#C8A96B" stroke-width="1.5" />
+                <text x="565" y="50" text-anchor="middle" font-family="Manrope, sans-serif" font-size="13" font-weight="700" fill="#F4F3EF">3. 4-Level Quality Gate</text>
+                <text x="565" y="69" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#C8A96B">Validity · Ajv Schema</text>
+                <text x="565" y="86" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#D9E0E8">Completeness · Anti-Hallucination</text>
 
                 <!-- Outcome A: PASS -> COMMIT -->
-                <line x1="672" y1="42" x2="742" y2="42" stroke="#16a34a" stroke-width="1.5" marker-end="url(#arrowGreen)" />
-                <rect x="744" y="14" width="220" height="54" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
-                <text x="854" y="37" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#166534">PASS → Commit Charge</text>
-                <text x="854" y="54" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#15803d">SUCCEEDED (User Paid)</text>
+                <line x1="672" y1="42" x2="742" y2="42" stroke="#4ade80" stroke-width="1.5" marker-end="url(#arrowGreen)" />
+                <rect x="744" y="14" width="220" height="54" rx="10" fill="rgba(74, 222, 128, 0.08)" stroke="#4ade80" stroke-width="1.25" />
+                <text x="854" y="37" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12.5" font-weight="700" fill="#4ade80">PASS → Commit Charge</text>
+                <text x="854" y="54" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#D9E0E8">SUCCEEDED (User Paid)</text>
 
                 <!-- Outcome B: MANUAL / PENDING -->
-                <line x1="672" y1="74" x2="742" y2="104" stroke="#d97706" stroke-width="1.5" marker-end="url(#arrowAmber)" />
-                <rect x="744" y="80" width="220" height="54" rx="6" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.5" />
-                <text x="854" y="103" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#92400e">REVIEW / TIMEOUT Hold</text>
-                <text x="854" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#b45309">MANUAL_REVIEW / PENDING</text>
+                <line x1="672" y1="74" x2="742" y2="104" stroke="#C8A96B" stroke-width="1.5" marker-end="url(#arrowGold)" />
+                <rect x="744" y="80" width="220" height="54" rx="10" fill="rgba(200, 169, 107, 0.08)" stroke="#C8A96B" stroke-width="1.25" />
+                <text x="854" y="103" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12.5" font-weight="700" fill="#C8A96B">REVIEW / TIMEOUT Hold</text>
+                <text x="854" y="120" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#D9E0E8">MANUAL_REVIEW / PENDING</text>
 
                 <!-- Outcome C: FAIL -> RELEASE -->
-                <line x1="672" y1="98" x2="742" y2="170" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arrowRed)" />
-                <rect x="744" y="146" width="220" height="54" rx="6" fill="#fef2f2" stroke="#fecaca" stroke-width="1.5" />
-                <text x="854" y="169" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#991b1b">FAIL → Auto-Release Hold</text>
-                <text x="854" y="186" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#b91c1c">0 User Credits Deducted</text>
+                <line x1="672" y1="98" x2="742" y2="170" stroke="#f87171" stroke-width="1.5" marker-end="url(#arrowRed)" />
+                <rect x="744" y="146" width="220" height="54" rx="10" fill="rgba(248, 113, 113, 0.08)" stroke="#f87171" stroke-width="1.25" />
+                <text x="854" y="169" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12.5" font-weight="700" fill="#f87171">FAIL → Auto-Release Hold</text>
+                <text x="854" y="186" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#D9E0E8">0 User Credits Deducted</text>
 
                 <!-- Parallel Dual Ledger: Infra Cost -->
-                <line x1="322" y1="102" x2="322" y2="178" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowSlate)" />
-                <rect x="16" y="180" width="656" height="60" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="344" y="205" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-size="12.5" font-weight="700" fill="#0f172a">Isolated Platform Infra Cost Ledger (walletId = null)</text>
-                <text x="344" y="224" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" fill="#475569">Records GPU compute, retry, and evaluation expenses independently of user wallet balances</text>
+                <line x1="322" y1="102" x2="322" y2="178" stroke="#AAB7C8" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrowPlat)" />
+                <rect x="16" y="180" width="656" height="60" rx="10" fill="#080F1D" stroke="#315D91" stroke-width="1.5" />
+                <text x="344" y="205" text-anchor="middle" font-family="Manrope, sans-serif" font-size="12.5" font-weight="700" fill="#F4F3EF">Isolated Platform Infra Cost Ledger (walletId = null)</text>
+                <text x="344" y="224" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11" fill="#AAB7C8">Records GPU compute, retry, and evaluation expenses independently of user wallet balances</text>
               </svg>
             </div>
           </div>
 
           <div class="two-col" style="margin-bottom:20px;">
             <div class="panel">
-              <h2 class="panel-title">Figure 2 — Cross-Disciplinary Knowledge Graph</h2>
+              <h3 class="panel-title">Figure 2 — Cross-Disciplinary Knowledge Graph</h3>
               <svg viewBox="0 0 480 210" width="100%" role="img" aria-label="SOABI cross-disciplinary dependency graph">
-                <line x1="90" y1="50" x2="240" y2="50" stroke="#94a3b8" stroke-width="1.5" />
-                <line x1="240" y1="50" x2="390" y2="50" stroke="#94a3b8" stroke-width="1.5" />
-                <line x1="240" y1="50" x2="155" y2="155" stroke="#d97706" stroke-width="1.5" />
-                <line x1="240" y1="50" x2="325" y2="155" stroke="#16a34a" stroke-width="1.5" />
-                <line x1="155" y1="155" x2="325" y2="155" stroke="#475569" stroke-width="1.5" />
+                <line x1="90" y1="50" x2="240" y2="50" stroke="#AAB7C8" stroke-width="1.4" stroke-opacity="0.6" />
+                <line x1="240" y1="50" x2="390" y2="50" stroke="#AAB7C8" stroke-width="1.4" stroke-opacity="0.6" />
+                <line x1="240" y1="50" x2="155" y2="155" stroke="#C8A96B" stroke-width="1.4" />
+                <line x1="240" y1="50" x2="325" y2="155" stroke="#4ade80" stroke-width="1.4" />
+                <line x1="155" y1="155" x2="325" y2="155" stroke="#315D91" stroke-width="1.4" />
 
-                <rect x="20" y="26" width="140" height="48" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="90" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">AI &amp; LLM Infra</text>
-                <text x="90" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">Provider Adapters</text>
+                <rect x="20" y="26" width="140" height="48" rx="10" fill="#080F1D" stroke="#252F3D" stroke-width="1.5" />
+                <text x="90" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F4F3EF">AI &amp; LLM Infra</text>
+                <text x="90" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#929CAB">Provider Adapters</text>
 
-                <rect x="170" y="26" width="140" height="48" rx="6" fill="#fffbeb" stroke="#d97706" stroke-width="1.5" />
-                <text x="240" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Quality Gate QA</text>
-                <text x="240" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#92400e">Ajv + HITL Policy</text>
+                <rect x="170" y="26" width="140" height="48" rx="10" fill="#101827" stroke="#C8A96B" stroke-width="1.5" />
+                <text x="240" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F4F3EF">Quality Gate QA</text>
+                <text x="240" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#C8A96B">Ajv + HITL Policy</text>
 
-                <rect x="320" y="26" width="140" height="48" rx="6" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="390" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Credit &amp; Billing</text>
-                <text x="390" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#64748b">Hold / Commit</text>
+                <rect x="320" y="26" width="140" height="48" rx="10" fill="#080F1D" stroke="#252F3D" stroke-width="1.5" />
+                <text x="390" y="48" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F4F3EF">Credit &amp; Billing</text>
+                <text x="390" y="64" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#929CAB">Hold / Commit</text>
 
-                <rect x="75" y="130" width="160" height="48" rx="6" fill="#f0fdf4" stroke="#86efac" stroke-width="1.5" />
-                <text x="155" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">Dual Ledger Audit</text>
-                <text x="155" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#15803d">User vs Infra Cost</text>
+                <rect x="75" y="130" width="160" height="48" rx="10" fill="#080F1D" stroke="#4ade80" stroke-width="1.25" />
+                <text x="155" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#4ade80">Dual Ledger Audit</text>
+                <text x="155" y="168" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#D9E0E8">User vs Infra Cost</text>
 
-                <rect x="255" y="130" width="150" height="48" rx="6" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5" />
-                <text x="330" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f172a">Trust &amp; Security</text>
-                <text x="330" y="168" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" fill="#475569">HMAC + Abuse Guard</text>
+                <rect x="255" y="130" width="150" height="48" rx="10" fill="#080F1D" stroke="#315D91" stroke-width="1.5" />
+                <text x="330" y="152" text-anchor="middle" font-size="11.5" font-weight="700" fill="#F4F3EF">Trust &amp; Security</text>
+                <text x="330" y="168" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" fill="#AAB7C8">HMAC + Abuse Guard</text>
               </svg>
             </div>
 
             <div class="panel">
-              <h2 class="panel-title">
+              <h3 class="panel-title">
                 <span>Figure 3 — Live Billing Comparison (E1–E12 Benchmark)</span>
-                <span class="mono" style="font-size:11.5px;color:var(--text-muted);" id="archChartCaption">Executed live</span>
-              </h2>
+                <span class="mono" style="font-size:11.5px;color:var(--cd-muted);" id="archChartCaption">Executed live</span>
+              </h3>
               <svg id="archCostChart" viewBox="0 0 480 210" width="100%" role="img" aria-label="User credit billing comparison chart"></svg>
             </div>
           </div>
 
           <div class="panel" style="margin-bottom:20px;">
-            <h2 class="panel-title">
+            <h3 class="panel-title">
               <span>Independent Verification Controls (Live Store Audit)</span>
               <span id="archAuditStatus" class="status-text status-pass">Checking...</span>
-            </h2>
+            </h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1296,7 +1882,7 @@ export function renderConsoleHtml(): string {
 
           <div class="two-col">
             <div class="panel">
-              <h2 class="panel-title">Requirements Traceability Matrix</h2>
+              <h3 class="panel-title">Requirements Traceability Matrix</h3>
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -1313,7 +1899,7 @@ export function renderConsoleHtml(): string {
             </div>
 
             <div class="panel">
-              <h2 class="panel-title">Scope &amp; Risk Register</h2>
+              <h3 class="panel-title">Scope &amp; Risk Register</h3>
               <div class="table-wrap">
                 <table>
                   <thead>
@@ -1330,10 +1916,10 @@ export function renderConsoleHtml(): string {
           </div>
 
           <div class="panel" style="margin-top:20px;">
-            <h2 class="panel-title">
-              <span>Cloud Dynasty Ω — Five-Department Team Architecture &amp; Innovation Lab</span>
-              <span class="mono" style="font-size:12px;color:var(--text-muted);">Gen 1 Core → Gen 2 Intelligence → Gen 3 Enterprise</span>
-            </h2>
+            <h3 class="panel-title">
+              <span>Cloud Dynasty Ω — Five-Department Engineering &amp; Innovation Lab</span>
+              <span class="mono" style="font-size:12px;color:var(--cd-gold);">Gen 1 Core → Gen 2 Intelligence → Gen 3 Enterprise</span>
+            </h3>
             <div class="table-wrap">
               <table>
                 <thead>
@@ -1354,7 +1940,7 @@ export function renderConsoleHtml(): string {
                   <tr>
                     <td><strong>2. Concept &amp; Architecture</strong></td>
                     <td>Product Architect, API Designer, Data Visualization</td>
-                    <td>Dual-ledger state machine, light SaaS workbench, Figure 1–3 SVG telemetry</td>
+                    <td>Cloud Dynasty design system, dual-ledger state machine, Figure 1–3 telemetry</td>
                     <td><span class="status-text status-pass">Delivered</span></td>
                   </tr>
                   <tr>
@@ -1380,20 +1966,214 @@ export function renderConsoleHtml(): string {
             </div>
           </div>
         </section>
+
+        <!-- VIEW 8: CLOUD DYNASTY BRAND ARCHITECTURE & SEVEN PILLARS -->
+        <section id="view-dynasty" class="view">
+          <div class="section-head">
+            <div>
+              <div class="section-numeral">Ω · Brand Constitution</div>
+              <h2 class="section-title">We Were Never Made to Fit the Sky.</h2>
+              <p class="section-desc">We were made to redefine infinity. Royal in presence, futuristic in execution, eternal in identity — the permanent Cloud Dynasty design language powering Success-Only Credits.</p>
+            </div>
+          </div>
+
+          <div class="panel" style="margin-bottom:24px;">
+            <div style="display:flex;flex-wrap:wrap;gap:28px;align-items:center;justify-content:space-between;">
+              <div style="max-width:680px;">
+                <div class="section-numeral">01 · The Core Design Philosophy</div>
+                <h3 style="margin:4px 0 10px;font-family:var(--cd-heading);font-size:28px;color:var(--cd-ivory);">Eternal Luxury × Celestial Futurism × Digital Sovereignty</h3>
+                <p style="margin:0;color:var(--cd-silver);">
+                  <strong>Eternal:</strong> Timeless architecture independent of fleeting visual trends. &nbsp;·&nbsp;
+                  <strong>Celestial:</strong> Cosmic depth across Infinite Black and Midnight Navy. &nbsp;·&nbsp;
+                  <strong>Sovereign:</strong> Authoritative zero-waste financial precision. &nbsp;·&nbsp;
+                  <strong>Intelligent:</strong> Clarity first — compute deducted solely upon verified quality.
+                </p>
+              </div>
+              <div style="text-align:right;">
+                <div class="mono" style="font-size:11px;color:var(--cd-gold);letter-spacing:0.14em;text-transform:uppercase;">Hybrid Eternal Direction</div>
+                <div style="font-family:var(--cd-display);font-style:italic;font-size:22px;color:var(--cd-ivory);margin-top:4px;">Where Vision Becomes Legacy.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-numeral" style="margin-bottom:12px;">04 · The Seven Pillars of Cloud Dynasty</div>
+          <div class="pillars-grid">
+            <div class="pillar-card">
+              <div>
+                <div class="pillar-num">01 · The Entrance</div>
+                <h3 class="pillar-title">The Dynasty Begins</h3>
+                <div class="pillar-sub">Signature identity, celestial depth, and sovereign entrance.</div>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('workbench')">Enter Workbench ↗</button>
+              </div>
+            </div>
+
+            <div class="pillar-card">
+              <div>
+                <div class="pillar-num">02 · The Identity</div>
+                <h3 class="pillar-title">The DNA of a Dynasty</h3>
+                <div class="pillar-sub">No quality approval equals no final user credit charge.</div>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('policies')">Inspect Quality Constitution ↗</button>
+              </div>
+            </div>
+
+            <div class="pillar-card">
+              <div>
+                <div class="pillar-num">03 · The Empire</div>
+                <h3 class="pillar-title">The Ecosystem</h3>
+                <div class="pillar-sub">Multi-provider adapters, dual-ledger accounting, and reservation holds.</div>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('ledger')">Open Dual Ledger ↗</button>
+              </div>
+            </div>
+
+            <div class="pillar-card">
+              <div>
+                <div class="pillar-num">04 · The Creation</div>
+                <h3 class="pillar-title">Ideas Into Reality</h3>
+                <div class="pillar-sub">4-tier deterministic schema, semantic, and human-review validation.</div>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('jobs')">Review Generation Jobs ↗</button>
+              </div>
+            </div>
+
+            <div class="pillar-card">
+              <div>
+                <div class="pillar-num">05 · The Vision</div>
+                <h3 class="pillar-title">Beyond the Horizon</h3>
+                <div class="pillar-sub">Goodput margin modeling, 10-category calibration, and E1–E12 benchmarks.</div>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('economics')">Explore Goodput Lab ↗</button>
+              </div>
+            </div>
+
+            <div class="pillar-card">
+              <div>
+                <div class="pillar-num">06 · The Legacy</div>
+                <h3 class="pillar-title">Stories That Remain</h3>
+                <div class="pillar-sub">Live system audit, traceability matrix, and DOCX / PDF / CSV proof exports.</div>
+              </div>
+              <div>
+                <button class="btn btn-secondary btn-sm" onclick="switchView('architecture')">View Audit &amp; Reports ↗</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-numeral" style="margin-bottom:12px;">02 · The Celestial Sovereignty Palette</div>
+          <div class="swatch-grid">
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#030509;"></div>
+              <div class="swatch-info"><strong>Infinite Black</strong><div class="mono" style="color:var(--cd-muted);">#030509</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#080F1D;"></div>
+              <div class="swatch-info"><strong>Midnight Navy</strong><div class="mono" style="color:var(--cd-muted);">#080F1D</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#D9E0E8;"></div>
+              <div class="swatch-info"><strong>Cloud Silver</strong><div class="mono" style="color:var(--cd-muted);">#D9E0E8 · Intelligence</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#F4F3EF;"></div>
+              <div class="swatch-info"><strong>Eternal Ivory</strong><div class="mono" style="color:var(--cd-muted);">#F4F3EF · Light Realm</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#AAB7C8;"></div>
+              <div class="swatch-info"><strong>Royal Platinum</strong><div class="mono" style="color:var(--cd-muted);">#AAB7C8</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#C8A96B;"></div>
+              <div class="swatch-info"><strong>Dynasty Gold</strong><div class="mono" style="color:var(--cd-muted);">#C8A96B · Prestige</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#315D91;"></div>
+              <div class="swatch-info"><strong>Cosmic Blue</strong><div class="mono" style="color:var(--cd-muted);">#315D91 · Infinity</div></div>
+            </div>
+            <div class="swatch-box">
+              <div class="swatch-color" style="background:#6550A0;"></div>
+              <div class="swatch-info"><strong>Nebula Violet</strong><div class="mono" style="color:var(--cd-muted);">#6550A0</div></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="panel-title">03 · Typography &amp; 10-Point Eternal Design Constitution</h3>
+            <p style="margin:0 0 12px;color:var(--cd-silver);">
+              <strong>Cormorant Garamond</strong> (Primary Headings) &nbsp;·&nbsp;
+              <strong>Instrument Serif</strong> (Editorial Italics) &nbsp;·&nbsp;
+              <strong>Manrope</strong> (Body) &nbsp;·&nbsp;
+              <strong>Space Grotesk</strong> (Navigation) &nbsp;·&nbsp;
+              <strong>IBM Plex Mono</strong> (Technical Labels &amp; Tabular Numerals).
+            </p>
+            <div class="divider"></div>
+            <div style="font-size:13px;color:var(--cd-muted);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 24px;">
+              <div>1. No generic templates.</div>
+              <div>6. No inconsistent typography.</div>
+              <div>2. No unnecessary visual clutter.</div>
+              <div>7. No distracting animations.</div>
+              <div>3. No excessive gradients.</div>
+              <div>8. No compromise on accessibility.</div>
+              <div>4. No random colour additions.</div>
+              <div>9. No compromise on performance.</div>
+              <div>5. No trend-dependent identity.</div>
+              <div>10. Every digital experience feels like Cloud Dynasty.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 07 · THE LIGHT REALM — Signature Contrast Section -->
+        <section class="light-realm" aria-label="The Light Realm">
+          <div>
+            <div class="light-realm-kicker">A Different Dimension · 05</div>
+            <h2 class="light-realm-headline">Not everything extraordinary lives in darkness.</h2>
+            <div class="light-realm-sub">Some things are born in light.</div>
+            <p class="light-realm-copy">
+              A space dedicated to clarity, imagination, and the limitless possibilities of creation — where failed AI outputs cost users zero credits and transparent goodput governs every transaction.
+            </p>
+          </div>
+          <div>
+            <button class="btn-light-realm" onclick="switchView('economics')">DISCOVER THE VISION ↗</button>
+          </div>
+        </section>
       </main>
+
+      <!-- 07 · THE CONNECTION — Monumental Dynasty Footer -->
+      <footer class="dynasty-footer">
+        <div class="footer-inner">
+          <div>
+            <div class="footer-monument">CLOUD DYNASTY</div>
+            <div style="font-family:var(--cd-display);font-style:italic;font-size:19px;color:var(--cd-silver);margin-top:6px;">
+              Beyond Boundaries. Beyond Time. — Built on Vision. United by Purpose. Defined by Infinity.
+            </div>
+          </div>
+          <div class="footer-bottom">
+            <span>The Future Has No Ceiling &nbsp;·&nbsp; An Empire of Infinite Possibilities &nbsp;·&nbsp; Born Beyond the Ordinary</span>
+            <div class="footer-links">
+              <button class="footer-link" onclick="switchView('dynasty')">Brand Constitution</button>
+              <button class="footer-link" onclick="switchView('developer')">Developer Gateway</button>
+              <button class="footer-link" onclick="switchView('architecture')">System Audit &amp; Exports</button>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   </div>
 
   <!-- Create User Modal (opened only on user click) -->
   <div class="modal-backdrop" id="userModal">
     <div class="modal">
-      <h2 class="panel-title" style="margin-bottom:14px;">
+      <h3 class="panel-title" style="margin-bottom:14px;">
         <span>Create User &amp; Credit Wallet</span>
         <button class="btn btn-secondary btn-sm" onclick="closeUserModal()">Close</button>
-      </h2>
+      </h3>
       <div class="field">
         <label for="newEmail">Email Address</label>
-        <input id="newEmail" type="email" placeholder="engineer@company.com" />
+        <input id="newEmail" type="email" placeholder="engineer@clouddynasty.ai" />
       </div>
       <div class="field">
         <label for="newName">Full Name</label>
@@ -1406,7 +2186,7 @@ export function renderConsoleHtml(): string {
       <div id="modalError" class="error-banner" style="display:none;"></div>
       <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px;">
         <button class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
-        <button class="btn btn-primary" onclick="submitCreateUser()">Create Wallet</button>
+        <button class="btn btn-accent" onclick="submitCreateUser()">Create Wallet</button>
       </div>
     </div>
   </div>
@@ -1429,25 +2209,30 @@ export function renderConsoleHtml(): string {
       selectedJob: null,
     };
 
-    const viewTitles = {
-      workbench: "Generation Workbench",
-      jobs: "Jobs & Review",
-      ledger: "Dual Ledger & Holds",
-      policies: "Quality Policies",
-      economics: "Goodput & Experiments",
-      developer: "Developer Portal",
-      architecture: "Architecture & Audit",
-    };
+    window.addEventListener("scroll", () => {
+      const doc = document.documentElement;
+      const scrollTop = doc.scrollTop || document.body.scrollTop;
+      const scrollHeight = doc.scrollHeight - doc.clientHeight;
+      const pct = scrollHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / scrollHeight) * 100)) : 0;
+      const bar = document.getElementById("celestialProgress");
+      if (bar) bar.style.width = pct.toFixed(1) + "%";
+    }, { passive: true });
 
     function switchView(viewId, btnEl) {
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-      document.getElementById("view-" + viewId).classList.add("active");
+      document.querySelectorAll(".nav-btn").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-view") === viewId);
+      });
+      document.querySelectorAll(".top-nav-link").forEach(t => {
+        t.classList.toggle("active", t.getAttribute("data-top-view") === viewId);
+      });
+      const target = document.getElementById("view-" + viewId);
+      if (target) target.classList.add("active");
       if (btnEl) btnEl.classList.add("active");
-      document.getElementById("breadcrumbTitle").textContent = viewTitles[viewId] || viewId;
       if (viewId === "architecture") {
         refreshArchitectureAudit();
       }
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     function fmtNum(n) {
@@ -1523,7 +2308,6 @@ export function renderConsoleHtml(): string {
       document.getElementById("navJobCount").textContent = String(state.jobs.length);
       document.getElementById("navLedgerCount").textContent = String(state.ledger.length);
 
-      // Financial invariant verification
       const lhs = Number((balRes.available_credits + balRes.reserved_credits).toFixed(2));
       const rhs = Number((balRes.initial_credits - balRes.net_charged).toFixed(2));
       document.getElementById("invariantEquation").textContent =
@@ -1538,7 +2322,6 @@ export function renderConsoleHtml(): string {
         invEl.className = "status-text status-fail";
       }
 
-      // Economics view KPIs
       document.getElementById("econTraditional").textContent = fmtNum(analyticsRes.traditional_compute_would_charge);
       document.getElementById("econRevenue").textContent = fmtNum(analyticsRes.user_credits_charged);
       document.getElementById("econSaved").textContent = fmtNum(analyticsRes.user_credits_saved);
@@ -1724,7 +2507,7 @@ export function renderConsoleHtml(): string {
       }
 
       if (list.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:28px;">No generation jobs match this filter.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--cd-muted);padding:28px;">No generation jobs match this filter.</td></tr>';
         return;
       }
 
@@ -1741,9 +2524,9 @@ export function renderConsoleHtml(): string {
         }
         return '<tr>' +
           '<td class="mono">' + j.job_id.slice(0, 8) + '…</td>' +
-          '<td>' + j.provider + ' · <span style="color:var(--text-muted)">' + j.model + '</span></td>' +
+          '<td>' + j.provider + ' · <span style="color:var(--cd-muted)">' + j.model + '</span></td>' +
           '<td><span class="status-text ' + statusClass(j.status) + '">' + j.status + '</span></td>' +
-          '<td>' + (j.quality_status || "—") + (j.failure_reason ? ' · <span style="color:var(--text-muted)">' + j.failure_reason + '</span>' : '') + '</td>' +
+          '<td>' + (j.quality_status || "—") + (j.failure_reason ? ' · <span style="color:var(--cd-muted)">' + j.failure_reason + '</span>' : '') + '</td>' +
           '<td class="num">' + fmtNum(j.credits_reserved) + '</td>' +
           '<td class="num">' + fmtNum(j.credits_charged) + '</td>' +
           '<td class="num">' + fmtNum(j.credits_released) + '</td>' +
@@ -1757,7 +2540,7 @@ export function renderConsoleHtml(): string {
       const job = state.jobs.find(j => j.job_id === jobId);
       if (job) {
         inspectJob(job);
-        switchView("workbench", document.querySelectorAll(".nav-btn")[0]);
+        switchView("workbench");
       }
     }
 
@@ -1774,7 +2557,7 @@ export function renderConsoleHtml(): string {
     function renderLedgerTable() {
       const tbody = document.getElementById("ledgerTableBody");
       if (state.ledger.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:28px;">No ledger entries recorded yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--cd-muted);padding:28px;">No ledger entries recorded yet.</td></tr>';
         return;
       }
       tbody.innerHTML = state.ledger.map(e => {
@@ -1795,7 +2578,7 @@ export function renderConsoleHtml(): string {
       const tbody = document.getElementById("reservationsTableBody");
       if (!tbody) return;
       if (state.reservations.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:28px;">No credit reservations found.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--cd-muted);padding:28px;">No credit reservations found.</td></tr>';
         return;
       }
       tbody.innerHTML = state.reservations.map(r => {
@@ -1828,9 +2611,9 @@ export function renderConsoleHtml(): string {
       loadPolicyIntoForm();
       const el = document.getElementById("policiesList");
       el.innerHTML = state.policies.map(p =>
-        '<div style="padding:12px 0;border-bottom:1px solid var(--border);">' +
-          '<div style="font-weight:600;margin-bottom:4px;">' + p.name + ' <span class="mono" style="font-size:12px;color:var(--text-muted)">(' + p.task_type + ')</span></div>' +
-          '<div style="font-size:12.5px;color:var(--text-secondary);">' +
+        '<div style="padding:14px 0;border-bottom:1px solid var(--cd-border);">' +
+          '<div style="font-weight:600;color:var(--cd-ivory);margin-bottom:4px;">' + p.name + ' <span class="mono" style="font-size:12px;color:var(--cd-gold)">(' + p.task_type + ')</span></div>' +
+          '<div style="font-size:12.5px;color:var(--cd-silver);">' +
             'Schema Strict: <strong>' + (p.schema_valid ? "Yes" : "No") + '</strong> · ' +
             'Min Completeness: <strong class="mono">' + p.minimum_completeness + '</strong> · ' +
             'Min Score: <strong class="mono">' + p.minimum_score + '</strong> · ' +
@@ -1871,7 +2654,7 @@ export function renderConsoleHtml(): string {
     function renderAuditTable() {
       const tbody = document.getElementById("auditTableBody");
       if (state.auditLogs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:28px;">No audit events recorded yet.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--cd-muted);padding:28px;">No audit events recorded yet.</td></tr>';
         return;
       }
       tbody.innerHTML = state.auditLogs.slice(0, 30).map(l =>
@@ -1879,8 +2662,8 @@ export function renderConsoleHtml(): string {
           '<td class="mono">' + fmtTime(l.created_at) + '</td>' +
           '<td>' + l.actor + '</td>' +
           '<td class="mono">' + l.entity_type + ' · ' + l.entity_id.slice(0, 8) + '…</td>' +
-          '<td class="mono">' + l.action + '</td>' +
-          '<td class="mono" style="font-size:12px;color:var(--text-secondary);">' + JSON.stringify(l.details) + '</td>' +
+          '<td class="mono" style="color:var(--cd-gold);">' + l.action + '</td>' +
+          '<td class="mono" style="font-size:12px;color:var(--cd-silver);">' + JSON.stringify(l.details) + '</td>' +
         '</tr>'
       ).join("");
     }
@@ -1941,7 +2724,7 @@ export function renderConsoleHtml(): string {
             '<td><span class="status-text ' + statusClass(s.human_ground_truth) + '">' + s.human_ground_truth + '</span></td>' +
             '<td><span class="status-text ' + statusClass(s.engine_decision) + '">' + s.engine_decision + '</span></td>' +
             '<td class="num">' + Number(s.score || 0).toFixed(2) + '</td>' +
-            '<td class="mono" style="font-size:11.5px;color:var(--text-muted);">' + (s.failure_reason || "—") + '</td>' +
+            '<td class="mono" style="font-size:11.5px;color:var(--cd-muted);">' + (s.failure_reason || "—") + '</td>' +
             '<td class="num">' + s.latency_ms + 'ms</td>' +
             '<td><span class="status-text ' + (s.agreement ? "status-pass" : "status-fail") + '">' + (s.agreement ? "AGREE" : "MISMATCH") + '</span></td>' +
           '</tr>'
@@ -1989,12 +2772,12 @@ export function renderConsoleHtml(): string {
       const keysEl = document.getElementById("apiKeysList");
       if (keysEl) {
         keysEl.innerHTML = state.apiKeys.length === 0
-          ? '<div style="color:var(--text-muted);font-size:13px;">No API keys created yet.</div>'
+          ? '<div style="color:var(--cd-muted);font-size:13px;">No API keys created yet.</div>'
           : state.apiKeys.map(k =>
-            '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--cd-border);gap:10px;">' +
               '<div>' +
-                '<div style="font-weight:600;">' + k.name + '</div>' +
-                '<div class="mono" style="font-size:12px;color:var(--text-muted);">' + k.prefix + ' · ' + (k.active ? "Active" : "Revoked") + '</div>' +
+                '<div style="font-weight:600;color:var(--cd-ivory);">' + k.name + '</div>' +
+                '<div class="mono" style="font-size:12px;color:var(--cd-muted);">' + k.prefix + ' · ' + (k.active ? "Active" : "Revoked") + '</div>' +
               '</div>' +
               (k.active ? '<button class="btn btn-danger btn-sm" onclick="revokeApiKey(\\'' + k.id + '\\')">Revoke</button>' : '') +
             '</div>'
@@ -2004,12 +2787,12 @@ export function renderConsoleHtml(): string {
       const hooksEl = document.getElementById("webhooksList");
       if (hooksEl) {
         hooksEl.innerHTML = state.webhooks.length === 0
-          ? '<div style="color:var(--text-muted);font-size:13px;">No webhook endpoints registered.</div>'
+          ? '<div style="color:var(--cd-muted);font-size:13px;">No webhook endpoints registered.</div>'
           : state.webhooks.map(w =>
-            '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);gap:10px;">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--cd-border);gap:10px;">' +
               '<div style="min-width:0;">' +
-                '<div class="mono" style="font-size:12.5px;overflow:hidden;text-overflow:ellipsis;">' + w.url + '</div>' +
-                '<div style="font-size:12px;color:var(--text-muted);">Events: ' + w.events.join(", ") + '</div>' +
+                '<div class="mono" style="font-size:12.5px;color:var(--cd-ivory);overflow:hidden;text-overflow:ellipsis;">' + w.url + '</div>' +
+                '<div style="font-size:12px;color:var(--cd-muted);">Events: ' + w.events.join(", ") + '</div>' +
               '</div>' +
               '<button class="btn btn-danger btn-sm" onclick="deleteWebhook(\\'' + w.id + '\\')">Remove</button>' +
             '</div>'
@@ -2019,7 +2802,7 @@ export function renderConsoleHtml(): string {
       const delivBody = document.getElementById("webhookDeliveriesBody");
       if (delivBody) {
         delivBody.innerHTML = state.webhookDeliveries.length === 0
-          ? '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:20px;">No webhook events dispatched yet.</td></tr>'
+          ? '<tr><td colspan="5" style="text-align:center;color:var(--cd-muted);padding:20px;">No webhook events dispatched yet.</td></tr>'
           : state.webhookDeliveries.slice(0, 12).map(d =>
             '<tr>' +
               '<td class="mono">' + fmtTime(d.created_at) + '</td>' +
@@ -2042,7 +2825,7 @@ export function renderConsoleHtml(): string {
           '    "provider": "hf-zerocpu",\\n' +
           '    "model": "hf-llama-3-70b",\\n' +
           '    "task_type": "structured_text",\\n' +
-          '    "input": { "prompt": "Generate product report" },\\n' +
+          '    "input": { "prompt": "Generate sovereign Cloud Dynasty brief" },\\n' +
           '    "acceptance_policy": { "schema_valid": true, "minimum_completeness": 1.0 },\\n' +
           '    "billing": { "reservation_credits": 25, "charge_mode": "success_only" }\\n' +
           '  }\\'';
@@ -2097,13 +2880,12 @@ export function renderConsoleHtml(): string {
         statusEl.textContent = data.overall_status + " · " + data.checks_passed + "/" + data.total_checks + " Controls Verified";
         statusEl.className = "status-text " + (data.overall_status === "PASS" ? "status-pass" : "status-fail");
 
-        // Populate live SVG cost comparison chart from executed E1-E10 summary
         const s = (report.benchmark_e1_to_e10 && report.benchmark_e1_to_e10.summary) || {};
         const bars = [
-          { label: "Baseline A (Submit)", val: Number(s.baseline_a_total || 0), color: "#94a3b8" },
-          { label: "Baseline B (HTTP 200)", val: Number(s.baseline_b_total || 0), color: "#64748b" },
-          { label: "SOABI User Charge", val: Number(s.soabi_total || 0), color: "#16a34a" },
-          { label: "Credits Protected", val: Number(s.user_credits_protected || 0), color: "#d97706" },
+          { label: "Baseline A (Submit)", val: Number(s.baseline_a_total || 0), color: "#929CAB" },
+          { label: "Baseline B (HTTP 200)", val: Number(s.baseline_b_total || 0), color: "#315D91" },
+          { label: "SOABI User Charge", val: Number(s.soabi_total || 0), color: "#4ade80" },
+          { label: "Credits Protected", val: Number(s.user_credits_protected || 0), color: "#C8A96B" },
         ];
         const maxVal = Math.max(10, ...bars.map(b => b.val));
         const chartSvg = document.getElementById("archCostChart");
@@ -2111,9 +2893,9 @@ export function renderConsoleHtml(): string {
           chartSvg.innerHTML = bars.map((b, idx) => {
             const y = 18 + idx * 46;
             const barW = Math.round((b.val / maxVal) * 230);
-            return '<text x="8" y="' + (y + 18) + '" font-size="11.5" font-weight="600" fill="#334155">' + b.label + '</text>' +
-              '<rect x="168" y="' + (y + 4) + '" width="' + barW + '" height="20" rx="4" fill="' + b.color + '" />' +
-              '<text x="' + (176 + barW) + '" y="' + (y + 18) + '" font-family="JetBrains Mono, monospace" font-size="11.5" font-weight="600" fill="#0f172a">' + fmtNum(b.val) + ' cr</text>';
+            return '<text x="8" y="' + (y + 18) + '" font-size="11.5" font-weight="600" fill="#D9E0E8">' + b.label + '</text>' +
+              '<rect x="168" y="' + (y + 4) + '" width="' + barW + '" height="20" rx="5" fill="' + b.color + '" />' +
+              '<text x="' + (176 + barW) + '" y="' + (y + 18) + '" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="600" fill="#F4F3EF">' + fmtNum(b.val) + ' cr</text>';
           }).join("");
         }
         const cap = document.getElementById("archChartCaption");
@@ -2126,7 +2908,7 @@ export function renderConsoleHtml(): string {
             '<td class="mono">' + c.id + '</td>' +
             '<td style="font-weight:500;">' + c.control + '</td>' +
             '<td class="mono">' + c.measured + '</td>' +
-            '<td style="color:var(--text-secondary);">' + c.detail + '</td>' +
+            '<td style="color:var(--cd-silver);">' + c.detail + '</td>' +
             '<td><span class="status-text ' + (c.passed ? "status-pass" : "status-fail") + '">' + (c.passed ? "PASS" : "FAIL") + '</span></td>' +
           '</tr>'
         ).join("");
@@ -2134,7 +2916,7 @@ export function renderConsoleHtml(): string {
         document.getElementById("archTraceBody").innerHTML = (data.traceability_matrix || []).map(r =>
           '<tr>' +
             '<td class="mono">' + r.req_id + '</td>' +
-            '<td><div style="font-weight:500;">' + r.requirement + '</div><div class="mono" style="font-size:11.5px;color:var(--text-muted);">' + r.module + '</div></td>' +
+            '<td><div style="font-weight:500;">' + r.requirement + '</div><div class="mono" style="font-size:11.5px;color:var(--cd-muted);">' + r.module + '</div></td>' +
             '<td class="mono">' + r.test_cases + '</td>' +
             '<td><span class="status-text status-pass">' + r.status + '</span></td>' +
           '</tr>'
@@ -2143,8 +2925,8 @@ export function renderConsoleHtml(): string {
         document.getElementById("archRiskBody").innerHTML = (data.risk_register || []).map(rk =>
           '<tr>' +
             '<td class="mono">' + rk.id + '</td>' +
-            '<td><span class="status-text ' + (rk.severity === "High" ? "status-fail" : rk.severity === "Medium" ? "status-warn" : "status-muted") + '">' + rk.severity + '</span><div style="font-size:11.5px;color:var(--text-muted);">' + rk.category + '</div></td>' +
-            '<td><div>' + rk.finding + '</div><div style="font-size:12px;color:var(--text-secondary);margin-top:2px;">Mitigation: ' + rk.mitigation + '</div></td>' +
+            '<td><span class="status-text ' + (rk.severity === "High" ? "status-fail" : rk.severity === "Medium" ? "status-warn" : "status-muted") + '">' + rk.severity + '</span><div style="font-size:11.5px;color:var(--cd-muted);">' + rk.category + '</div></td>' +
+            '<td><div>' + rk.finding + '</div><div style="font-size:12px;color:var(--cd-silver);margin-top:2px;">Mitigation: ' + rk.mitigation + '</div></td>' +
           '</tr>'
         ).join("");
       } catch (err) {
