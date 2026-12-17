@@ -541,4 +541,30 @@ export class JobService {
     emitWebhookEvent(this.store, "generation.cancelled", job.id, { status: job.status });
     return job;
   }
+
+  sweepExpiredReservations(now = utcnow()): Array<{ job_id: string; reservation_id: string; released_credits: number }> {
+    const expired = this.credits.expireStaleReservations(now);
+    const swept: Array<{ job_id: string; reservation_id: string; released_credits: number }> = [];
+    for (const item of expired) {
+      const job = this.getJob(item.jobId);
+      if (job) {
+        job.releasedCredits = item.amount;
+        job.status = JobStatus.EXPIRED;
+        job.failureReason = "reservation_ttl_expired";
+        job.completedAt = now;
+        job.updatedAt = now;
+        this.audit("job", job.id, "reservation_expired", { released: item.amount }, "ttl_sweeper");
+        emitWebhookEvent(this.store, "credits.released", job.id, {
+          amount: item.amount,
+          reason: "reservation_ttl_expired",
+        });
+      }
+      swept.push({
+        job_id: item.jobId,
+        reservation_id: item.reservationId,
+        released_credits: item.amount,
+      });
+    }
+    return swept;
+  }
 }

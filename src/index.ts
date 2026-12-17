@@ -24,6 +24,33 @@ const app = express();
 app.use(cors({ origin: "*", credentials: true }));
 app.use(express.json());
 
+// Optional Gateway API Key verification when X-API-Key or Bearer token is supplied
+app.use("/v1", (req: Request, res: Response, next) => {
+  const rawHeader =
+    req.header("x-api-key") ||
+    (req.header("authorization")?.startsWith("Bearer ")
+      ? req.header("authorization")!.slice(7).trim()
+      : "");
+
+  if (!rawHeader) {
+    next();
+    return;
+  }
+
+  const keyHash = createHash("sha256").update(rawHeader).digest("hex");
+  const matched = Array.from(defaultStore.apiKeys.values()).find(
+    (k) => k.keyHash === keyHash && k.active
+  );
+  if (!matched) {
+    res.status(401).json({ detail: "Invalid or revoked API key" });
+    return;
+  }
+
+  matched.lastUsedAt = utcnow();
+  (req as Request & { apiKeyUserId?: string }).apiKeyUserId = matched.userId;
+  next();
+});
+
 function serializeJob(job: GenerationJob) {
   return {
     job_id: job.id,
@@ -69,6 +96,9 @@ app.get("/", (req: Request, res: Response) => {
       "GET /v1/users",
       "POST /v1/users",
       "GET /v1/credits/balance?user_id=<USER_ID>",
+      "GET /v1/credits/reservations",
+      "POST /v1/credits/reservations/sweep",
+      "GET /v1/credits/transactions",
       "GET /v1/generations",
       "POST /v1/generations?user_id=<USER_ID>",
       "GET /v1/generations/:job_id",
@@ -76,10 +106,20 @@ app.get("/", (req: Request, res: Response) => {
       "POST /v1/generations/:job_id/review",
       "POST /v1/generations/:job_id/retry",
       "POST /v1/generations/:job_id/refund",
+      "POST /v1/generations/:job_id/cancel",
+      "GET /v1/quality/evaluations/:job_id",
       "GET /v1/ledger",
       "GET /v1/policies",
       "POST /v1/policies",
       "GET /v1/analytics",
+      "GET /v1/usage/summary",
+      "GET /v1/api-keys",
+      "POST /v1/api-keys",
+      "GET /v1/webhooks",
+      "POST /v1/webhooks",
+      "POST /v1/experiments/run",
+      "GET /v1/architecture/audit",
+      "GET /v1/export/report?format=json|markdown",
       "GET /v1/audit-logs",
     ],
   });
@@ -177,9 +217,10 @@ app.post("/v1/users/:user_id/reset-guard", (req: Request, res: Response) => {
 });
 
 app.get("/v1/credits/balance", (req: Request, res: Response) => {
-  const userId = typeof req.query.user_id === "string" ? req.query.user_id : "";
+  const apiKeyUserId = (req as Request & { apiKeyUserId?: string }).apiKeyUserId ?? "";
+  const userId = typeof req.query.user_id === "string" && req.query.user_id ? req.query.user_id : apiKeyUserId;
   if (!userId) {
-    res.status(422).json({ detail: "Query parameter 'user_id' is required" });
+    res.status(422).json({ detail: "Query parameter 'user_id' is required (or pass X-API-Key)" });
     return;
   }
 
@@ -207,9 +248,10 @@ app.get("/v1/generations", (req: Request, res: Response) => {
 });
 
 app.post("/v1/generations", async (req: Request, res: Response) => {
-  const userId = typeof req.query.user_id === "string" ? req.query.user_id : "";
+  const apiKeyUserId = (req as Request & { apiKeyUserId?: string }).apiKeyUserId ?? "";
+  const userId = typeof req.query.user_id === "string" && req.query.user_id ? req.query.user_id : apiKeyUserId;
   if (!userId) {
-    res.status(422).json({ detail: "Query parameter 'user_id' is required" });
+    res.status(422).json({ detail: "Query parameter 'user_id' is required (or pass X-API-Key)" });
     return;
   }
 
@@ -381,6 +423,15 @@ app.get("/v1/credits/reservations", (req: Request, res: Response) => {
       created_at: r.createdAt.toISOString(),
       settled_at: r.settledAt ? r.settledAt.toISOString() : null,
     })),
+  });
+});
+
+app.post("/v1/credits/reservations/sweep", (_req: Request, res: Response) => {
+  const service = new JobService(defaultStore);
+  const swept = service.sweepExpiredReservations();
+  res.json({
+    swept_count: swept.length,
+    swept,
   });
 });
 

@@ -832,7 +832,10 @@ export function renderConsoleHtml(): string {
 
           <div class="info-strip" id="invariantBanner">
             <span>Financial Invariant Check: <strong class="mono" id="invariantEquation">Loading...</strong></span>
-            <span class="status-text status-pass" id="invariantStatus">Verified</span>
+            <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+              <button class="btn btn-secondary btn-sm" onclick="sweepExpiredHolds()">Sweep Expired TTL Holds</button>
+              <span class="status-text status-pass" id="invariantStatus">Verified</span>
+            </div>
           </div>
 
           <div class="table-wrap" id="ledgerTableWrap">
@@ -940,9 +943,9 @@ export function renderConsoleHtml(): string {
           <div class="section-head">
             <div>
               <h1 class="section-title">Goodput Unit Economics &amp; Baseline Experiments</h1>
-              <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, plus run automated E1–E9 verification tests.</p>
+              <p class="section-desc">Compare Baseline A (Charge on Submit) and Baseline B (Charge on HTTP 200) against SOABI quality-gated settlement, plus run automated E1–E10 verification tests.</p>
             </div>
-            <button class="btn btn-accent" id="runExpBtn" onclick="runExperiments()">Run E1–E9 Experiment Suite</button>
+            <button class="btn btn-accent" id="runExpBtn" onclick="runExperiments()">Run E1–E10 Experiment Suite</button>
           </div>
 
           <div class="kpi-grid">
@@ -970,7 +973,7 @@ export function renderConsoleHtml(): string {
 
           <div id="experimentResultPanel" class="panel" style="margin-bottom:20px;display:none;">
             <h2 class="panel-title">
-              <span>E1–E9 Benchmark &amp; Baseline A / B / SOABI Comparison</span>
+              <span>E1–E10 Benchmark &amp; Baseline A / B / SOABI Comparison</span>
               <span id="expSummaryText" class="status-text status-pass"></span>
             </h2>
             <div class="table-wrap">
@@ -1710,6 +1713,11 @@ export function renderConsoleHtml(): string {
       ).join("");
     }
 
+    async function sweepExpiredHolds() {
+      await fetch("/v1/credits/reservations/sweep", { method: "POST" });
+      await loadAllData();
+    }
+
     async function runExperiments() {
       const btn = document.getElementById("runExpBtn");
       btn.disabled = true;
@@ -1720,7 +1728,9 @@ export function renderConsoleHtml(): string {
         document.getElementById("expSummaryText").textContent =
           res.summary.assertions_passed + "/" + res.summary.total_cases + " Passed · " +
           "Baseline A: " + fmtNum(res.summary.baseline_a_total) + " vs SOABI: " + fmtNum(res.summary.soabi_total) +
-          " (Protected: " + fmtNum(res.summary.user_credits_protected) + ")";
+          " (Protected: " + fmtNum(res.summary.user_credits_protected) + ") · " +
+          "Precision " + (res.summary.precision * 100).toFixed(0) + "% · Recall " + (res.summary.recall * 100).toFixed(0) + "% · " +
+          res.summary.avg_eval_latency_ms + "ms/job";
 
         document.getElementById("expTableBody").innerHTML = (res.cases || []).map(c =>
           '<tr>' +

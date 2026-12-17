@@ -362,4 +362,45 @@ export class CreditEngine {
       net_charged: Math.max(0, Number((initial - total).toFixed(4))),
     };
   }
+
+  expireStaleReservations(now = utcnow()): Array<{ reservationId: string; jobId: string; amount: number }> {
+    const expired: Array<{ reservationId: string; jobId: string; amount: number }> = [];
+    for (const reservation of this.store.reservations.values()) {
+      if (
+        reservation.status === ReservationStatus.ACTIVE &&
+        reservation.expiresAt.getTime() <= now.getTime()
+      ) {
+        const wallet = this.store.wallets.get(reservation.walletId);
+        if (!wallet) continue;
+
+        const newAvailable = wallet.availableCredits + reservation.amount;
+        const newReserved = Math.max(0, wallet.reservedCredits - reservation.amount);
+        wallet.availableCredits = newAvailable;
+        wallet.reservedCredits = newReserved;
+        wallet.version += 1;
+        wallet.updatedAt = now;
+
+        reservation.status = ReservationStatus.EXPIRED;
+        reservation.settledAt = now;
+
+        this.appendLedger({
+          walletId: wallet.id,
+          jobId: reservation.jobId,
+          entryType: LedgerEntryType.RELEASE,
+          amount: reservation.amount,
+          balanceAfter: newAvailable,
+          description: `Expired reservation TTL released ${reservation.amount} credits for job ${reservation.jobId}`,
+          idempotencyKey: `expire:${reservation.id}`,
+          metadata: { reason: "reservation_ttl_expired" },
+        });
+
+        expired.push({
+          reservationId: reservation.id,
+          jobId: reservation.jobId,
+          amount: reservation.amount,
+        });
+      }
+    }
+    return expired;
+  }
 }

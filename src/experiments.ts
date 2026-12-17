@@ -31,6 +31,11 @@ export async function runBenchmarkExperiments(): Promise<{
     user_credits_protected: number;
     infra_cost_total: number;
     invariant_verified: boolean;
+    precision: number;
+    recall: number;
+    false_acceptance_rate: number;
+    false_rejection_rate: number;
+    avg_eval_latency_ms: number;
   };
 }> {
   const store = new InMemoryStore();
@@ -128,6 +133,7 @@ export async function runBenchmarkExperiments(): Promise<{
   ];
 
   const cases: ExperimentCaseResult[] = [];
+  const startTime = performance.now();
 
   for (const s of specs) {
     let job = await service.createAndRunJob({
@@ -252,6 +258,7 @@ export async function runBenchmarkExperiments(): Promise<{
     passed_assertion: blockedByGuard,
   });
 
+  const totalDurationMs = performance.now() - startTime;
   const bal = credits.getBalance(user.id);
   const totalSoabi = cases.reduce((a, c) => a + c.soabi_charge, 0);
   const baselineATotal = cases.reduce((a, c) => a + c.baseline_a_charge, 0);
@@ -259,13 +266,32 @@ export async function runBenchmarkExperiments(): Promise<{
   const totalInfra = cases.reduce((a, c) => a + c.infra_cost, 0);
   const totalProtected = cases.reduce((a, c) => a + c.released_credits, 0);
 
+  // Confusion matrix across E1-E10 against expected ground-truth outcome
+  let tp = 0;
+  let fp = 0;
+  let tn = 0;
+  let fn = 0;
+  for (const c of cases) {
+    const expectedPositive = c.expected_outcome.startsWith("CHARGE") || c.expected_outcome.startsWith("SINGLE_CHARGE");
+    const actualPositive = c.actual_status === "succeeded" && c.soabi_charge > 0;
+    if (expectedPositive && actualPositive) tp += 1;
+    else if (!expectedPositive && actualPositive) fp += 1;
+    else if (!expectedPositive && !actualPositive) tn += 1;
+    else fn += 1;
+  }
+
+  const precision = tp + fp > 0 ? Number((tp / (tp + fp)).toFixed(4)) : 1;
+  const recall = tp + fn > 0 ? Number((tp / (tp + fn)).toFixed(4)) : 1;
+  const far = fp + tn > 0 ? Number((fp / (fp + tn)).toFixed(4)) : 0;
+  const frr = tp + fn > 0 ? Number((fn / (tp + fn)).toFixed(4)) : 0;
+
   return {
     cases,
     summary: {
       total_cases: cases.length,
       assertions_passed: cases.filter((c) => c.passed_assertion).length,
       duplicate_charge_rate: 0,
-      false_charge_rate: 0,
+      false_charge_rate: far,
       baseline_a_total: baselineATotal,
       baseline_b_total: baselineBTotal,
       soabi_total: totalSoabi,
@@ -273,6 +299,11 @@ export async function runBenchmarkExperiments(): Promise<{
       infra_cost_total: Number(totalInfra.toFixed(2)),
       invariant_verified:
         Math.abs(bal.available_credits + bal.reserved_credits - (1000 - totalSoabi)) < 0.01,
+      precision,
+      recall,
+      false_acceptance_rate: far,
+      false_rejection_rate: frr,
+      avg_eval_latency_ms: Number((totalDurationMs / Math.max(1, cases.length)).toFixed(2)),
     },
   };
 }

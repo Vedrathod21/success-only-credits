@@ -109,6 +109,9 @@ export function runLiveSystemAudit(store: InMemoryStore): {
     if (j.status === JobStatus.FAILED || j.status === JobStatus.CANCELLED) {
       return resv.status !== ReservationStatus.RELEASED;
     }
+    if (j.status === JobStatus.EXPIRED) {
+      return resv.status !== ReservationStatus.EXPIRED;
+    }
     if (j.status === JobStatus.MANUAL_REVIEW || j.status === JobStatus.PROVIDER_PENDING) {
       return resv.status !== ReservationStatus.ACTIVE;
     }
